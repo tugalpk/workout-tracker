@@ -9,6 +9,7 @@ enum AppTab: Hashable {
 
 /// Alt navigasyon: Photo Library · My Workouts (varsayılan) · Journal
 struct MainTabView: View {
+    @Environment(\.modelContext) private var modelContext
     @State private var selectedTab: AppTab = .workouts
 
     var body: some View {
@@ -37,6 +38,10 @@ struct MainTabView: View {
             .tag(AppTab.journal)
         }
         .tint(Theme.accent)
+        .task {
+            // Önceki sürümde girilen hareketleri kütüphaneye bağlar (tek seferlik geçiş).
+            LibraryOperations.linkOrphanEntries(in: modelContext)
+        }
     }
 }
 

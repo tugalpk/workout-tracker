@@ -9,6 +9,8 @@ struct AddWorkoutSheet: View {
 
     let date: Date
 
+    @Query(sort: \WorkoutDay.date, order: .reverse) private var allWorkouts: [WorkoutDay]
+
     @State private var title = ""
     @State private var exercises: [DraftExercise] = [DraftExercise()]
     @FocusState private var focusedField: FormField?
@@ -17,15 +19,40 @@ struct AddWorkoutSheet: View {
 
     private var canSave: Bool { !title.trimmed.isEmpty }
 
+    /// Bu günden önceki, farklı başlıklı son antrenmanlar (en fazla 6).
+    private var recentWorkouts: [WorkoutDay] {
+        let dayStart = DateHelpers.startOfDay(date)
+        var seenTitles = Set<String>()
+        var result: [WorkoutDay] = []
+        for workout in allWorkouts where workout.date < dayStart && !workout.exercises.isEmpty {
+            let key = ExerciseDefinition.normalize(workout.title)
+            guard !seenTitles.contains(key) else { continue }
+            seenTitles.insert(key)
+            result.append(workout)
+            if result.count == 6 { break }
+        }
+        return result
+    }
+
+    /// Kullanıcı henüz hiçbir hareket girmediyse "tekrarla" önerileri gösterilir.
+    private var showsRepeatSection: Bool {
+        !recentWorkouts.isEmpty && exercises.allSatisfy(\.isPristine)
+    }
+
     var body: some View {
         NavigationStack {
             Form {
                 titleSection
 
+                if showsRepeatSection {
+                    repeatSection
+                }
+
                 ForEach($exercises) { $exercise in
                     DraftExerciseSection(
                         exercise: $exercise,
                         headerTitle: "Hareket \(index(of: exercise.id) + 1)",
+                        referenceDate: date,
                         focus: $focusedField,
                         canRemove: exercises.count > 1,
                         onRemove: { removeExercise(id: exercise.id) }
@@ -101,6 +128,67 @@ struct AddWorkoutSheet: View {
                 .textCase(nil)
         }
         .listRowBackground(Theme.card)
+    }
+
+    private var repeatSection: some View {
+        Section {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(recentWorkouts) { workout in
+                        Button {
+                            withAnimation(.snappy(duration: 0.25)) {
+                                loadTemplate(from: workout)
+                            }
+                        } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(workout.title.isEmpty ? "Antrenman" : workout.title)
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(Theme.textPrimary)
+                                    .lineLimit(1)
+                                Text("\(workout.date.formatted(.dateTime.day().month(.abbreviated))) · \(workout.exercises.count) hareket")
+                                    .font(.caption)
+                                    .foregroundStyle(Theme.textSecondary)
+                            }
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 10)
+                            .frame(minWidth: 120, alignment: .leading)
+                            .background(
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .fill(Theme.background)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .strokeBorder(Theme.border, lineWidth: 1)
+                            )
+                        }
+                        .buttonStyle(.borderless)
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+        } header: {
+            Text("Önceki antrenmanı tekrarla").textCase(nil)
+        } footer: {
+            Text("Hareketler ve son setlerin kopyalanır; kaydetmeden önce değiştirebilirsin.")
+        }
+        .listRowBackground(Theme.card)
+    }
+
+    /// Geçmiş bir antrenmanın başlığını, hareketlerini ve setlerini taslak olarak yükler.
+    private func loadTemplate(from workout: WorkoutDay) {
+        title = workout.title
+        let drafts = workout.sortedExercises.map { entry -> DraftExercise in
+            var sets = entry.sortedSets.map {
+                DraftSet(weightText: WeightFormat.string($0.weight), repsText: String($0.reps))
+            }
+            if sets.isEmpty { sets = [DraftSet()] }
+            return DraftExercise(
+                name: entry.name,
+                sets: sets,
+                previousSummary: LibraryOperations.summary(of: entry)
+            )
+        }
+        exercises = drafts.isEmpty ? [DraftExercise()] : drafts
     }
 
     private func index(of id: UUID) -> Int {

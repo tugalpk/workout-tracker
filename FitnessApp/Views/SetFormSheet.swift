@@ -25,8 +25,11 @@ struct SetFormSheet: View {
         self.mode = mode
         switch mode {
         case .add(let exercise):
-            // Yeni set, bir önceki setin değerleriyle başlar.
-            let last = exercise.sortedSets.last
+            // Yeni set, bu hareketteki son setle; hiç set yoksa önceki seansın ilk setiyle başlar.
+            let previousFirst = exercise.definition?
+                .latestSession(before: exercise.workoutDay?.date)?
+                .sortedSets.first
+            let last = exercise.sortedSets.last ?? previousFirst
             _weightText = State(initialValue: last.map { WeightFormat.string($0.weight) } ?? "")
             _repsText = State(initialValue: last.map { String($0.reps) } ?? "")
         case .edit(let setEntry):

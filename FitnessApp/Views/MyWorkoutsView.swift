@@ -19,6 +19,7 @@ enum WorkoutSheet: Identifiable {
     case editExercise(ExerciseEntry)
     case newSet(ExerciseEntry)
     case editSet(SetEntry)
+    case history(ExerciseDefinition)
 
     var id: String {
         switch self {
@@ -27,6 +28,7 @@ enum WorkoutSheet: Identifiable {
         case .editExercise(let exercise): return "editExercise-\(exercise.id.uuidString)"
         case .newSet(let exercise): return "newSet-\(exercise.id.uuidString)"
         case .editSet(let setEntry): return "editSet-\(setEntry.id.uuidString)"
+        case .history(let definition): return "history-\(definition.id.uuidString)"
         }
     }
 }
@@ -132,6 +134,25 @@ private struct WeekWorkoutsScreen: View {
         case .editSet(let setEntry):
             SetFormSheet(mode: .edit(setEntry))
                 .presentationDetents([.medium, .large])
+        case .history(let definition):
+            HistorySheet(definition: definition)
+        }
+    }
+}
+
+/// Hareket geçmişini kendi gezinme yığınında, "Kapat" butonuyla gösterir.
+private struct HistorySheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let definition: ExerciseDefinition
+
+    var body: some View {
+        NavigationStack {
+            ExerciseHistoryView(definition: definition)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Kapat") { dismiss() }
+                    }
+                }
         }
     }
 }

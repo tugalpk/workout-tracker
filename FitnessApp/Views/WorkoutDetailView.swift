@@ -30,6 +30,9 @@ struct WorkoutDetailView: View {
                     onEditSet: { setEntry in activeSheet = .editSet(setEntry) },
                     onDeleteSet: { setEntry in
                         withAnimation { WorkoutOperations.delete(setEntry, in: modelContext) }
+                    },
+                    onShowHistory: {
+                        activeSheet = .history(LibraryOperations.definition(for: exercise, in: modelContext))
                     }
                 )
             }

@@ -35,26 +35,42 @@ struct ExerciseFormSheet: View {
 
     private var canSave: Bool { !draft.trimmedName.isEmpty }
 
+    private var referenceDate: Date {
+        switch mode {
+        case .add(let workout): return workout.date
+        case .edit(let exercise): return exercise.workoutDay?.date ?? .now
+        }
+    }
+
     var body: some View {
         NavigationStack {
             Form {
                 if isEditing {
                     Section {
-                        TextField("Hareket adı", text: $draft.name)
-                            .font(.headline)
-                            .textInputAutocapitalization(.words)
-                            .autocorrectionDisabled()
-                            .focused($focusedField, equals: .exerciseName(draft.id))
+                        NavigationLink {
+                            ExercisePickerView(currentName: draft.name) { name in
+                                draft.name = name
+                            }
+                        } label: {
+                            HStack(spacing: 10) {
+                                Image(systemName: "magnifyingglass")
+                                    .foregroundStyle(Theme.textSecondary)
+                                Text(draft.name)
+                                    .font(.headline)
+                                    .foregroundStyle(Theme.textPrimary)
+                            }
+                        }
                     } header: {
-                        Text("Hareket Adı").textCase(nil)
+                        Text("Hareket").textCase(nil)
                     } footer: {
-                        Text("Setleri listede dokunarak düzenleyebilir, sola kaydırarak silebilirsin.")
+                        Text("Bu günkü kaydı kütüphanedeki başka bir harekete taşır. Hareketin adını tüm geçmişte düzeltmek için hareket geçmişindeki kalem simgesini kullan.")
                     }
                     .listRowBackground(Theme.card)
                 } else {
                     DraftExerciseSection(
                         exercise: $draft,
                         headerTitle: "Yeni Hareket",
+                        referenceDate: referenceDate,
                         focus: $focusedField
                     )
                 }
@@ -62,7 +78,7 @@ struct ExerciseFormSheet: View {
             .scrollContentBackground(.hidden)
             .background(Theme.background)
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(isEditing ? "Hareketi Düzenle" : "Hareket Ekle")
+            .navigationTitle(isEditing ? "Hareketi Değiştir" : "Hareket Ekle")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -87,7 +103,7 @@ struct ExerciseFormSheet: View {
         case .add(let workout):
             WorkoutOperations.addExercise(from: draft, to: workout, in: modelContext)
         case .edit(let exercise):
-            exercise.name = draft.trimmedName
+            LibraryOperations.relink(exercise, toName: draft.trimmedName, in: modelContext)
         }
         WorkoutOperations.save(modelContext)
         dismiss()

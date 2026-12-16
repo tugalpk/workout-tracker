@@ -13,20 +13,42 @@ enum FormField: Hashable {
 
 /// Bir hareket taslağını (ad + setler) düzenleyen `Form` bölümü.
 /// `AddWorkoutSheet` ve `ExerciseFormSheet` tarafından ortak kullanılır.
+///
+/// Hareket adı serbest metin yerine kütüphaneden aranarak seçilir. Seçilen hareketin
+/// önceki seansı varsa özeti gösterilir ve setler boşsa o seansın değerleriyle doldurulur.
 struct DraftExerciseSection: View {
+    @Environment(\.modelContext) private var modelContext
+
     @Binding var exercise: DraftExercise
     let headerTitle: String
+    /// Antrenmanın tarihi: "önceki seans" bu günden öncekiler arasından bulunur.
+    let referenceDate: Date
     var focus: FocusState<FormField?>.Binding
     var canRemove: Bool = false
     var onRemove: () -> Void = {}
 
     var body: some View {
         Section {
-            TextField("Hareket adı (örn. Bench Press)", text: $exercise.name)
-                .font(.headline)
-                .textInputAutocapitalization(.words)
-                .autocorrectionDisabled()
-                .focused(focus, equals: .exerciseName(exercise.id))
+            NavigationLink {
+                ExercisePickerView(currentName: exercise.name) { name in
+                    applyPick(name)
+                }
+            } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(Theme.textSecondary)
+                    Text(exercise.trimmedName.isEmpty ? "Hareket seç veya ara" : exercise.name)
+                        .font(.headline)
+                        .foregroundStyle(exercise.trimmedName.isEmpty ? Theme.textSecondary : Theme.textPrimary)
+                }
+            }
+
+            if let previous = exercise.previousSummary {
+                Label("Önceki: \(previous)", systemImage: "clock.arrow.circlepath")
+                    .font(.caption)
+                    .foregroundStyle(Theme.textSecondary)
+                    .lineLimit(2)
+            }
 
             ForEach($exercise.sets) { $draftSet in
                 DraftSetRow(
@@ -64,6 +86,22 @@ struct DraftExerciseSection: View {
 
     private func setNumber(for id: UUID) -> Int {
         (exercise.sets.firstIndex { $0.id == id } ?? 0) + 1
+    }
+
+    private func applyPick(_ name: String) {
+        exercise.name = name
+        let previous = LibraryOperations.latestSession(forName: name, before: referenceDate, in: modelContext)
+        exercise.previousSummary = previous.map { LibraryOperations.summary(of: $0) }
+
+        // Setlere henüz bir şey girilmediyse önceki seansın değerleriyle başla.
+        if let previous, exercise.sets.allSatisfy(\.isEmpty) {
+            let prefilled = previous.sortedSets.map {
+                DraftSet(weightText: WeightFormat.string($0.weight), repsText: String($0.reps))
+            }
+            if !prefilled.isEmpty {
+                exercise.sets = prefilled
+            }
+        }
     }
 }
 

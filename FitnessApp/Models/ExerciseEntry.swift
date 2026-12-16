@@ -5,11 +5,16 @@ import SwiftData
 @Model
 final class ExerciseEntry {
     var id: UUID = UUID()
+
+    /// Kayıt anındaki ad. Kütüphanede yeniden adlandırma yapılırsa bu da güncellenir.
     var name: String = ""
     var orderIndex: Int = 0
 
     /// Ters ilişki (`WorkoutDay.exercises`).
     var workoutDay: WorkoutDay?
+
+    /// Hareket kütüphanesindeki karşılığı (`ExerciseDefinition.entries`).
+    var definition: ExerciseDefinition?
 
     @Relationship(deleteRule: .cascade, inverse: \SetEntry.exercise)
     var sets: [SetEntry] = []

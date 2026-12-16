@@ -51,9 +51,11 @@ enum WorkoutOperations {
 
     static func addExercise(from draft: DraftExercise, to day: WorkoutDay, in context: ModelContext) {
         let nextIndex = (day.exercises.map(\.orderIndex).max() ?? -1) + 1
-        let exercise = ExerciseEntry(name: draft.trimmedName, orderIndex: nextIndex)
+        let definition = LibraryOperations.findOrCreate(named: draft.trimmedName, in: context)
+        let exercise = ExerciseEntry(name: definition.name, orderIndex: nextIndex)
         context.insert(exercise)
         day.exercises.append(exercise)
+        exercise.definition = definition
 
         for (offset, draftSet) in draft.validSets.enumerated() {
             let setEntry = SetEntry(

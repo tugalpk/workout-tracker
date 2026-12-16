@@ -10,10 +10,18 @@ struct ExerciseCardSection: View {
     let onAddSet: () -> Void
     let onEditSet: (SetEntry) -> Void
     let onDeleteSet: (SetEntry) -> Void
+    let onShowHistory: () -> Void
+
+    /// Bu günden önceki son seans (aynı hareket).
+    private var previousSession: ExerciseEntry? {
+        exercise.definition?.latestSession(before: exercise.workoutDay?.date)
+    }
 
     var body: some View {
         Section {
             titleRow
+                .contentShape(Rectangle())
+                .onTapGesture(perform: onShowHistory)
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                     Button(role: .destructive, action: onDelete) {
                         Label("Hareketi Sil", systemImage: "trash")
@@ -62,16 +70,25 @@ struct ExerciseCardSection: View {
                 Text(subtitle)
                     .font(.caption)
                     .foregroundStyle(Theme.textSecondary)
+                if let previousSession {
+                    Label("Önceki: \(LibraryOperations.summary(of: previousSession))", systemImage: "clock.arrow.circlepath")
+                        .font(.caption)
+                        .foregroundStyle(Theme.textSecondary)
+                        .lineLimit(1)
+                }
             }
 
             Spacer(minLength: 0)
 
             Menu {
                 Button(action: onEdit) {
-                    Label("Adı Düzenle", systemImage: "pencil")
+                    Label("Hareketi Değiştir", systemImage: "arrow.triangle.2.circlepath")
                 }
                 Button(action: onAddSet) {
                     Label("Set Ekle", systemImage: "plus")
+                }
+                Button(action: onShowHistory) {
+                    Label("Geçmişi Gör", systemImage: "clock.arrow.circlepath")
                 }
                 Divider()
                 Button(role: .destructive, action: onDelete) {

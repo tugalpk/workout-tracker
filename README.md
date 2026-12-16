@@ -28,6 +28,8 @@ FitnessApp/
     │   ├── WorkoutDay.swift          @Model – tarih merkezli kök kayıt
     │   ├── ExerciseEntry.swift       @Model – hareket
     │   ├── SetEntry.swift            @Model – set
+    │   ├── ExerciseDefinition.swift  @Model – kullanıcının hareket kütüphanesi
+    │   ├── LibraryOperations.swift   Kütüphane: bul/oluştur, yeniden adlandır, geçmiş
     │   ├── DraftModels.swift         Form taslakları (DraftExercise / DraftSet)
     │   └── WorkoutOperations.swift   Tüm SwiftData ekleme/silme işlemleri
     ├── Utilities/
@@ -47,6 +49,8 @@ FitnessApp/
     │   ├── AddWorkoutSheet.swift     Yeni antrenman (başlık + hareketler + setler)
     │   ├── ExerciseFormSheet.swift   Hareket ekle / adını düzenle
     │   ├── SetFormSheet.swift        Set ekle / düzenle (−/+ butonlu)
+    │   ├── ExercisePickerView.swift  Kütüphaneden hareket ara / seç / yeni ekle
+    │   ├── ExerciseHistoryView.swift Hareket geçmişi, en iyi set, tahmini 1RM, grafik
     │   └── PlaceholderView.swift     "Yakında Eklenecek" ekranı
     └── Assets.xcassets/
 ```
@@ -71,3 +75,15 @@ FitnessApp/
 - Set satırına dokun → düzenle · sola kaydır → sil / düzenle · daireye dokun → tamamlandı.
 - Hareket başlık satırını sola kaydır → hareketi sil.
 - Başlığın yanındaki **⋯** menüsü: adı düzenle, hareket ekle, antrenmanı sil.
+
+## Hareket Kütüphanesi (v1.1)
+
+- Uygulama hazır hareketlerle gelmez. Bir hareketi ilk kez kaydettiğinde kütüphaneye eklenir;
+  sonraki antrenmanlarda "Hareket seç veya ara" ile aratıp seçersin.
+- Seçilen hareketin önceki seansı gösterilir ve setler boşsa o seansın değerleriyle doldurulur.
+- Yeni antrenman eklerken "Önceki antrenmanı tekrarla" ile geçmiş bir antrenmanı
+  (hareketleri ve son setleriyle) tek dokunuşla kopyalayabilirsin.
+- Hareket kartının başlığına dokun → o hareketin tüm geçmişi (seanslar, en ağır set,
+  tahmini 1RM, ağırlık grafiği). Geçmiş ekranındaki kalem simgesi hareketi tüm kayıtlarda
+  yeniden adlandırır; aynı adda başka hareket varsa ikisini birleştirir.
+- Önceki sürümde girilen hareketler ilk açılışta adlarına göre kütüphaneye otomatik bağlanır.

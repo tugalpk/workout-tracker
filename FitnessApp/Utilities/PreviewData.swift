@@ -8,7 +8,7 @@ enum PreviewData {
         let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
         do {
             let container = try ModelContainer(
-                for: WorkoutDay.self, ExerciseEntry.self, SetEntry.self,
+                for: WorkoutDay.self, ExerciseEntry.self, SetEntry.self, ExerciseDefinition.self,
                 configurations: configuration
             )
             seed(into: container.mainContext)
