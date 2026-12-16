@@ -1,4 +1,4 @@
-# FitnessApp — Faz 1 (MVP)
+# FitnessApp
 
 SwiftUI + SwiftData, iOS 17+, tamamen offline, koyu tema.
 
@@ -29,6 +29,8 @@ FitnessApp/
     │   ├── ExerciseEntry.swift       @Model – hareket
     │   ├── SetEntry.swift            @Model – set
     │   ├── ExerciseDefinition.swift  @Model – kullanıcının hareket kütüphanesi
+    │   ├── ProgressPhoto.swift       @Model – gelişim fotoğrafı (uygulama içinde saklanır)
+    │   ├── DayOperations.swift       Journal ve fotoğraf işlemleri
     │   ├── LibraryOperations.swift   Kütüphane: bul/oluştur, yeniden adlandır, geçmiş
     │   ├── DraftModels.swift         Form taslakları (DraftExercise / DraftSet)
     │   └── WorkoutOperations.swift   Tüm SwiftData ekleme/silme işlemleri
@@ -36,12 +38,16 @@ FitnessApp/
     │   ├── DateHelpers.swift         Hafta hesapları (M T W T F S S) + gün filtreleme
     │   ├── Formatting.swift          "82,5" gibi girişlerin çözümlenmesi
     │   ├── Theme.swift               Renk paleti (#09090D, #16161D, #2A2A35)
+    │   ├── ImageProcessing.swift     Fotoğraf küçültme + önizleme üretimi
     │   └── PreviewData.swift         Canvas önizlemeleri için örnek veri
     ├── Components/
     │   ├── WeekCalendarView.swift    Haftalık takvim şeridi + gün daireleri
     │   ├── ExerciseCardSection.swift Hareket kartı + set satırları (swipe-to-delete)
     │   ├── DraftExerciseSection.swift Hareket/set giriş formu (.decimalPad / .numberPad)
-    │   └── EmptyDayView.swift        ContentUnavailableView + "+ Antrenman Ekle"
+    │   ├── EmptyDayView.swift        ContentUnavailableView + "+ Antrenman Ekle"
+    │   ├── WeekCalendarScaffold.swift Journal/Photo için ortak takvim iskeleti
+    │   ├── PhotoGrid.swift           Fotoğraf küçük resmi + tarihe göre ızgara
+    │   └── CameraPicker.swift        Kamera
     ├── Views/
     │   ├── MainTabView.swift         TabView: Photo Library · My Workouts · Journal
     │   ├── MyWorkoutsView.swift      Takvim + seçili gün, haftalık @Query
@@ -51,7 +57,11 @@ FitnessApp/
     │   ├── SetFormSheet.swift        Set ekle / düzenle (−/+ butonlu)
     │   ├── ExercisePickerView.swift  Kütüphaneden hareket ara / seç / yeni ekle
     │   ├── ExerciseHistoryView.swift Hareket geçmişi, en iyi set, tahmini 1RM, grafik
-    │   └── PlaceholderView.swift     "Yakında Eklenecek" ekranı
+    │   ├── JournalView.swift         Günlük not + vücut ağırlığı + kilo trendi
+    │   ├── PhotoLibraryView.swift    Günün fotoğrafları + tüm fotoğraflar
+    │   ├── PhotoViewer.swift         Tam ekran görüntüleme / silme
+    │   ├── PhotoCompareView.swift    Önce / sonra karşılaştırma
+    │   └── PlaceholderView.swift     (artık kullanılmıyor)
     └── Assets.xcassets/
 ```
 
@@ -87,3 +97,16 @@ FitnessApp/
   tahmini 1RM, ağırlık grafiği). Geçmiş ekranındaki kalem simgesi hareketi tüm kayıtlarda
   yeniden adlandırır; aynı adda başka hareket varsa ikisini birleştirir.
 - Önceki sürümde girilen hareketler ilk açılışta adlarına göre kütüphaneye otomatik bağlanır.
+
+## Journal ve Photo Library (v1.2)
+
+- **Ortak takvim:** Seçili gün üç sekmede paylaşılır. Bir günü seçip sekme değiştirince
+  aynı günün antrenmanını, notunu ve fotoğraflarını görürsün. Takvimdeki noktalar her
+  sekmede o sekmenin içeriğini gösterir.
+- **Journal:** Serbest not ve vücut ağırlığı; ikisi de isteğe bağlı ve bağımsız.
+  Yazdıkça otomatik kaydedilir. Önceki kiloya göre fark ve son 90 günün kilo grafiği gösterilir.
+- **Photo Library:** Galeriden (çoklu seçim) veya kamerayla fotoğraf ekleme. Fotoğrafların
+  küçültülmüş kopyası uygulamanın içinde saklanır, galeriden silsen de kaybolmaz.
+  Tüm fotoğraflar tarihe göre ızgarada; tarihe dokununca o güne gidilir.
+- **Karşılaştır:** İki fotoğraf yan yana, aradaki gün sayısı ve (Journal'da girildiyse) kilo farkı.
+- Antrenmanı silmek o günün notunu, kilosunu ve fotoğraflarını silmez.

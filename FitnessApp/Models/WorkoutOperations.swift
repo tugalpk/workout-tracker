@@ -94,9 +94,15 @@ enum WorkoutOperations {
         save(context)
     }
 
-    /// Cascade kuralı sayesinde hareketler ve setler de silinir.
-    static func delete(_ day: WorkoutDay, in context: ModelContext) {
-        context.delete(day)
+    /// Günün antrenmanını (başlık + hareketler + setler) siler.
+    /// Aynı güne ait günlük notu, kilo ve fotoğraflar korunur; gün tamamen boşaldıysa kayıt kalkar.
+    static func deleteWorkout(of day: WorkoutDay, in context: ModelContext) {
+        for exercise in Array(day.exercises) {
+            day.exercises.removeAll { $0.persistentModelID == exercise.persistentModelID }
+            context.delete(exercise)
+        }
+        day.title = ""
+        DayOperations.removeIfEmpty(day, in: context)
         save(context)
     }
 

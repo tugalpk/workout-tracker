@@ -2,8 +2,9 @@ import SwiftUI
 import SwiftData
 
 /// "My Workouts" sekmesi: takvim şeridi + seçili günün içeriği.
+/// Seçili gün `MainTabView`'da tutulur ve üç sekme arasında paylaşılır.
 struct MyWorkoutsView: View {
-    @State private var selectedDate: Date = DateHelpers.startOfDay(.now)
+    @Binding var selectedDate: Date
 
     var body: some View {
         NavigationStack {
@@ -55,8 +56,9 @@ private struct WeekWorkoutsScreen: View {
         )
     }
 
+    /// Gün kaydı yalnızca not/kilo/fotoğraf içeriyorsa antrenman sayılmaz.
     private var selectedWorkout: WorkoutDay? {
-        DateHelpers.workout(on: selectedDate, in: weekWorkouts)
+        DateHelpers.workout(on: selectedDate, in: weekWorkouts.filter(\.hasWorkout))
     }
 
     var body: some View {
@@ -64,7 +66,7 @@ private struct WeekWorkoutsScreen: View {
             WeekCalendarView(
                 weekStart: weekStart,
                 selectedDate: $selectedDate,
-                markedDays: DateHelpers.markedDays(in: weekWorkouts)
+                markedDays: DateHelpers.markedDays(in: weekWorkouts.filter(\.hasWorkout))
             )
             .padding(.horizontal, 12)
             .padding(.bottom, 12)
@@ -158,7 +160,7 @@ private struct HistorySheet: View {
 }
 
 #Preview {
-    MyWorkoutsView()
+    MyWorkoutsView(selectedDate: .constant(DateHelpers.startOfDay(.now)))
         .modelContainer(PreviewData.container)
         .preferredColorScheme(.dark)
 }

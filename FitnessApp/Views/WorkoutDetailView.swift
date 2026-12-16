@@ -70,10 +70,10 @@ struct WorkoutDetailView: View {
             titleVisibility: .visible
         ) {
             Button("Antrenmanı Sil", role: .destructive) {
-                withAnimation { WorkoutOperations.delete(workout, in: modelContext) }
+                withAnimation { WorkoutOperations.deleteWorkout(of: workout, in: modelContext) }
             }
         } message: {
-            Text("Tüm hareketler ve setler de kalıcı olarak silinecek.")
+            Text("Tüm hareketler ve setler kalıcı olarak silinecek. Bu güne ait günlük notun, kilon ve fotoğrafların silinmez.")
         }
     }
 
