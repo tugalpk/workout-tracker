@@ -1,0 +1,28 @@
+import SwiftUI
+import SwiftData
+
+/// Uygulamanın giriş noktası.
+/// SwiftData `ModelContainer` burada tek sefer oluşturulur ve `.modelContainer` ile
+/// tüm görünüm hiyerarşisine (`@Query`, `@Environment(\.modelContext)`) enjekte edilir.
+@main
+struct FitnessApp: App {
+    let modelContainer: ModelContainer
+
+    init() {
+        do {
+            modelContainer = try ModelContainer(
+                for: WorkoutDay.self, ExerciseEntry.self, SetEntry.self
+            )
+        } catch {
+            fatalError("SwiftData ModelContainer oluşturulamadı: \(error)")
+        }
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            MainTabView()
+                .preferredColorScheme(.dark)
+        }
+        .modelContainer(modelContainer)
+    }
+}

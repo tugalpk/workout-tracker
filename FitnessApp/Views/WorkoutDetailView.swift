@@ -1,0 +1,129 @@
+import SwiftUI
+import SwiftData
+
+/// Seçili günün antrenmanı: başlık + hareket kartları + set listeleri.
+struct WorkoutDetailView: View {
+    @Environment(\.modelContext) private var modelContext
+    let workout: WorkoutDay
+    @Binding var activeSheet: WorkoutSheet?
+
+    @State private var isRenaming = false
+    @State private var renameText = ""
+    @State private var isConfirmingDelete = false
+
+    var body: some View {
+        List {
+            Section {
+                header
+            }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
+
+            ForEach(workout.sortedExercises) { exercise in
+                ExerciseCardSection(
+                    exercise: exercise,
+                    onEdit: { activeSheet = .editExercise(exercise) },
+                    onDelete: {
+                        withAnimation { WorkoutOperations.delete(exercise, in: modelContext) }
+                    },
+                    onAddSet: { activeSheet = .newSet(exercise) },
+                    onEditSet: { setEntry in activeSheet = .editSet(setEntry) },
+                    onDeleteSet: { setEntry in
+                        withAnimation { WorkoutOperations.delete(setEntry, in: modelContext) }
+                    }
+                )
+            }
+
+            Section {
+                Button {
+                    activeSheet = .newExercise(workout)
+                } label: {
+                    Label("Hareket Ekle", systemImage: "plus")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Theme.accent)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .listRowBackground(Theme.card)
+        }
+        .listStyle(.insetGrouped)
+        .listSectionSpacing(14)
+        .scrollContentBackground(.hidden)
+        .background(Theme.background)
+        .alert("Antrenman Adı", isPresented: $isRenaming) {
+            TextField("Örn. Push Day", text: $renameText)
+            Button("Vazgeç", role: .cancel) {}
+            Button("Kaydet") {
+                let newTitle = renameText.trimmed
+                if !newTitle.isEmpty {
+                    workout.title = newTitle
+                    WorkoutOperations.save(modelContext)
+                }
+            }
+        }
+        .confirmationDialog(
+            "Bu antrenman silinsin mi?",
+            isPresented: $isConfirmingDelete,
+            titleVisibility: .visible
+        ) {
+            Button("Antrenmanı Sil", role: .destructive) {
+                withAnimation { WorkoutOperations.delete(workout, in: modelContext) }
+            }
+        } message: {
+            Text("Tüm hareketler ve setler de kalıcı olarak silinecek.")
+        }
+    }
+
+    private var header: some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(DateHelpers.longDayTitle(workout.date).uppercased())
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Theme.textSecondary)
+                Text(workout.title.isEmpty ? "Antrenman" : workout.title)
+                    .font(.title2.weight(.bold))
+                    .foregroundStyle(Theme.textPrimary)
+                Text(summary)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.textSecondary)
+            }
+
+            Spacer(minLength: 0)
+
+            Menu {
+                Button {
+                    renameText = workout.title
+                    isRenaming = true
+                } label: {
+                    Label("Adı Düzenle", systemImage: "pencil")
+                }
+                Button {
+                    activeSheet = .newExercise(workout)
+                } label: {
+                    Label("Hareket Ekle", systemImage: "plus")
+                }
+                Divider()
+                Button(role: .destructive) {
+                    isConfirmingDelete = true
+                } label: {
+                    Label("Antrenmanı Sil", systemImage: "trash")
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Theme.textPrimary)
+                    .frame(width: 36, height: 36)
+                    .background(Circle().fill(Theme.card))
+                    .overlay(Circle().strokeBorder(Theme.border, lineWidth: 1))
+            }
+            .buttonStyle(.borderless)
+        }
+    }
+
+    private var summary: String {
+        let exerciseCount = workout.exercises.count
+        let setCount = workout.totalSetCount
+        let volume = WeightFormat.string(workout.totalVolume)
+        return "\(exerciseCount) hareket · \(setCount) set · \(volume) kg hacim"
+    }
+}
