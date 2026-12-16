@@ -1,4 +1,7 @@
-# FitnessApp
+# Logger Room
+
+Kişisel antrenman, günlük ve gelişim fotoğrafı takibi (SwiftUI + SwiftData, iOS 17+).
+Xcode projesi/hedef adı `FitnessApp`; ana ekranda görünen ad **Logger Room**.
 
 SwiftUI + SwiftData, iOS 17+, tamamen offline, koyu tema.
 
@@ -61,6 +64,7 @@ FitnessApp/
     │   ├── PhotoLibraryView.swift    Günün fotoğrafları + tüm fotoğraflar
     │   ├── PhotoViewer.swift         Tam ekran görüntüleme / silme
     │   ├── PhotoCompareView.swift    Önce / sonra karşılaştırma
+    │   ├── SettingsView.swift        Tema: açık/koyu/sistem + vurgu rengi
     │   └── PlaceholderView.swift     (artık kullanılmıyor)
     └── Assets.xcassets/
 ```
@@ -110,3 +114,10 @@ FitnessApp/
   Tüm fotoğraflar tarihe göre ızgarada; tarihe dokununca o güne gidilir.
 - **Karşılaştır:** İki fotoğraf yan yana, aradaki gün sayısı ve (Journal'da girildiyse) kilo farkı.
 - Antrenmanı silmek o günün notunu, kilosunu ve fotoğraflarını silmez.
+
+## Tema ve Logo (v1.3)
+
+- Her sekmenin sağ üstündeki dişli → **Ayarlar**: Görünüm (Sistem / Koyu / Açık) ve
+  8 vurgu rengi (varsayılan: Lavanta `#6049B0`). Seçim anında uygulanır ve hatırlanır.
+- Açık temada her vurgu renginin okunabilir, daha koyu bir tonu kullanılır.
+- Uygulama adı **Logger Room**, ikon `Design/logo.png` (siyah zemin, beyaz biceps).

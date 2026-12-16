@@ -68,6 +68,9 @@ struct WeekCalendarScaffold<Content: View>: View {
                 }
                 .disabled(DateHelpers.isToday(selectedDate))
             }
+            ToolbarItem(placement: .topBarTrailing) {
+                SettingsButton()
+            }
         }
     }
 }

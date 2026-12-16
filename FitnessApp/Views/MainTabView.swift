@@ -34,6 +34,9 @@ struct MainTabView: View {
                 .tag(AppTab.journal)
         }
         .tint(Theme.accent)
+        .onAppear {
+            ThemeSettings.shared.applyAppearance()
+        }
         .task {
             // Önceki sürümde girilen hareketleri kütüphaneye bağlar (tek seferlik geçiş).
             LibraryOperations.linkOrphanEntries(in: modelContext)
@@ -44,5 +47,4 @@ struct MainTabView: View {
 #Preview {
     MainTabView()
         .modelContainer(PreviewData.container)
-        .preferredColorScheme(.dark)
 }

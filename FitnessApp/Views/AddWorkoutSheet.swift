@@ -112,7 +112,7 @@ struct AddWorkoutSheet: View {
                         } label: {
                             Text(template)
                                 .font(.caption.weight(.semibold))
-                                .foregroundStyle(title == template ? Theme.background : Theme.textSecondary)
+                                .foregroundStyle(title == template ? Theme.onAccent : Theme.textSecondary)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 7)
                                 .background(Capsule().fill(title == template ? Theme.accent : Theme.background))
@@ -215,5 +215,4 @@ struct AddWorkoutSheet: View {
 #Preview {
     AddWorkoutSheet(date: .now)
         .modelContainer(PreviewData.container)
-        .preferredColorScheme(.dark)
 }

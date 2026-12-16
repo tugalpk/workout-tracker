@@ -198,7 +198,7 @@ private struct PhotoLibraryContent: View {
     private func actionLabel(_ title: String, systemImage: String) -> some View {
         Label(title, systemImage: systemImage)
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Theme.background)
+            .foregroundStyle(Theme.onAccent)
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity)

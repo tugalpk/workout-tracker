@@ -21,7 +21,6 @@ struct FitnessApp: App {
     var body: some Scene {
         WindowGroup {
             MainTabView()
-                .preferredColorScheme(.dark)
         }
         .modelContainer(modelContainer)
     }

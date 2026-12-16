@@ -14,7 +14,7 @@ struct EmptyDayView: View {
             Button(action: onAdd) {
                 Text("+ Antrenman Ekle")
                     .font(.headline)
-                    .foregroundStyle(Theme.background)
+                    .foregroundStyle(Theme.onAccent)
                     .padding(.horizontal, 28)
                     .padding(.vertical, 14)
                     .background(Capsule().fill(Theme.accent))

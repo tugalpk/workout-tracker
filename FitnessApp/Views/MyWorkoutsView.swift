@@ -101,6 +101,9 @@ private struct WeekWorkoutsScreen: View {
                 .disabled(DateHelpers.isToday(selectedDate))
             }
             ToolbarItem(placement: .topBarTrailing) {
+                SettingsButton()
+            }
+            ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     if let workout = selectedWorkout {
                         activeSheet = .newExercise(workout)
@@ -162,5 +165,4 @@ private struct HistorySheet: View {
 #Preview {
     MyWorkoutsView(selectedDate: .constant(DateHelpers.startOfDay(.now)))
         .modelContainer(PreviewData.container)
-        .preferredColorScheme(.dark)
 }
