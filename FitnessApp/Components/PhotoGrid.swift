@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import SwiftData
 
 /// Izgaradaki tek bir küçük fotoğraf (3:4 oran).
 struct PhotoThumbnail: View {
@@ -40,11 +41,11 @@ struct PhotoDateGrid: View {
 
     var body: some View {
         LazyVStack(alignment: .leading, spacing: 20) {
-            ForEach(days) { day in
+            ForEach(days, id: \.id) { day in
                 VStack(alignment: .leading, spacing: 8) {
                     header(for: day)
                     LazyVGrid(columns: columns, spacing: 6) {
-                        ForEach(day.sortedPhotos) { photo in
+                        ForEach(day.sortedPhotos, id: \.id) { photo in
                             PhotoThumbnail(photo: photo, isSelected: photo.id == selectedPhotoID)
                                 .onTapGesture { onPhotoTap(photo, day) }
                         }

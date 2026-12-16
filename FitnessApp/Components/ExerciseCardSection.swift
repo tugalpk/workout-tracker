@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 /// Bir hareketi kart görünümünde gösteren `List` bölümü:
 /// başlık satırı + set satırları + "Set Ekle" butonu.

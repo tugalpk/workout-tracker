@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 
 /// Takvim şeridi ve filtreleme için tarih yardımcıları.
 /// Hafta her zaman Pazartesi başlar (M T W T F S S), cihaz bölgesinden bağımsız.
