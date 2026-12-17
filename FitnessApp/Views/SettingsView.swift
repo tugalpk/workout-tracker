@@ -191,9 +191,6 @@ struct SettingsView: View {
     private var preview: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.title3)
-                    .foregroundStyle(Theme.accent)
                 Text("Set 1:")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(Theme.textSecondary)

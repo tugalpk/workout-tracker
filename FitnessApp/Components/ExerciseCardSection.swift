@@ -1,11 +1,13 @@
 import SwiftUI
 import SwiftData
 
-/// Bir hareketi kart görünümünde gösteren `List` bölümü:
-/// başlık satırı + set satırları + "Set Ekle" butonu.
-/// Hem hareket hem setler sola kaydırılarak silinebilir.
+/// Bir hareketi kart görünümünde gösteren `List` bölümü.
+///
+/// - Görüntüleme modu: yalnızca hareket adı, önceki seans ve setler. Başlığa dokununca geçmiş açılır.
+/// - Düzenleme modu: setlere dokunarak düzenleme, sola kaydırarak silme, "Set Ekle" ve hareket menüsü.
 struct ExerciseCardSection: View {
     let exercise: ExerciseEntry
+    let isEditing: Bool
     let onEdit: () -> Void
     let onDelete: () -> Void
     let onAddSet: () -> Void
@@ -24,38 +26,46 @@ struct ExerciseCardSection: View {
                 .contentShape(Rectangle())
                 .onTapGesture(perform: onShowHistory)
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                    Button(role: .destructive, action: onDelete) {
-                        Label(L("Hareketi Sil", "Delete Exercise"), systemImage: "trash")
-                    }
-                    Button(action: onEdit) {
-                        Label(L("Düzenle", "Edit"), systemImage: "pencil")
-                    }
-                    .tint(Color(hex: 0x4A4A5A))
-                }
-
-            ForEach(exercise.sortedSets) { setEntry in
-                SetRowView(setEntry: setEntry)
-                    .contentShape(Rectangle())
-                    .onTapGesture { onEditSet(setEntry) }
-                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                        Button(role: .destructive) {
-                            onDeleteSet(setEntry)
-                        } label: {
-                            Label(L("Sil", "Delete"), systemImage: "trash")
+                    if isEditing {
+                        Button(role: .destructive, action: onDelete) {
+                            Label(L("Hareketi Sil", "Delete Exercise"), systemImage: "trash")
                         }
-                        Button {
-                            onEditSet(setEntry)
-                        } label: {
-                            Label(L("Düzenle", "Edit"), systemImage: "pencil")
+                        Button(action: onEdit) {
+                            Label(L("Değiştir", "Change"), systemImage: "arrow.triangle.2.circlepath")
                         }
                         .tint(Color(hex: 0x4A4A5A))
                     }
+                }
+
+            ForEach(exercise.sortedSets) { setEntry in
+                SetRowView(setEntry: setEntry, isEditing: isEditing)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        if isEditing { onEditSet(setEntry) }
+                    }
+                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        if isEditing {
+                            Button(role: .destructive) {
+                                onDeleteSet(setEntry)
+                            } label: {
+                                Label(L("Sil", "Delete"), systemImage: "trash")
+                            }
+                            Button {
+                                onEditSet(setEntry)
+                            } label: {
+                                Label(L("Düzenle", "Edit"), systemImage: "pencil")
+                            }
+                            .tint(Color(hex: 0x4A4A5A))
+                        }
+                    }
             }
 
-            Button(action: onAddSet) {
-                Label(L("Set Ekle", "Add Set"), systemImage: "plus.circle.fill")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Theme.accent)
+            if isEditing {
+                Button(action: onAddSet) {
+                    Label(L("Set Ekle", "Add Set"), systemImage: "plus.circle.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Theme.accent)
+                }
             }
         }
         .listRowBackground(Theme.card)
@@ -72,37 +82,50 @@ struct ExerciseCardSection: View {
                     .font(.caption)
                     .foregroundStyle(Theme.textSecondary)
                 if let previousSession {
-                    Label(L("Önceki: \(LibraryOperations.summary(of: previousSession))", "Previous: \(LibraryOperations.summary(of: previousSession))"), systemImage: "clock.arrow.circlepath")
-                        .font(.caption)
-                        .foregroundStyle(Theme.textSecondary)
-                        .lineLimit(1)
+                    Label(
+                        L(
+                            "Önceki: \(LibraryOperations.summary(of: previousSession))",
+                            "Previous: \(LibraryOperations.summary(of: previousSession))"
+                        ),
+                        systemImage: "clock.arrow.circlepath"
+                    )
+                    .font(.caption)
+                    .foregroundStyle(Theme.textSecondary)
+                    .lineLimit(1)
                 }
             }
 
             Spacer(minLength: 0)
 
-            Menu {
-                Button(action: onEdit) {
-                    Label(L("Hareketi Değiştir", "Change Exercise"), systemImage: "arrow.triangle.2.circlepath")
+            if isEditing {
+                Menu {
+                    Button(action: onEdit) {
+                        Label(L("Hareketi Değiştir", "Change Exercise"), systemImage: "arrow.triangle.2.circlepath")
+                    }
+                    Button(action: onAddSet) {
+                        Label(L("Set Ekle", "Add Set"), systemImage: "plus")
+                    }
+                    Button(action: onShowHistory) {
+                        Label(L("Geçmişi Gör", "View History"), systemImage: "clock.arrow.circlepath")
+                    }
+                    Divider()
+                    Button(role: .destructive, action: onDelete) {
+                        Label(L("Hareketi Sil", "Delete Exercise"), systemImage: "trash")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Theme.textSecondary)
+                        .frame(width: 32, height: 32)
+                        .contentShape(Rectangle())
                 }
-                Button(action: onAddSet) {
-                    Label(L("Set Ekle", "Add Set"), systemImage: "plus")
-                }
-                Button(action: onShowHistory) {
-                    Label(L("Geçmişi Gör", "View History"), systemImage: "clock.arrow.circlepath")
-                }
-                Divider()
-                Button(role: .destructive, action: onDelete) {
-                    Label(L("Hareketi Sil", "Delete Exercise"), systemImage: "trash")
-                }
-            } label: {
-                Image(systemName: "ellipsis")
-                    .font(.body.weight(.semibold))
+                .buttonStyle(.borderless)
+            } else {
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
                     .foregroundStyle(Theme.textSecondary)
-                    .frame(width: 32, height: 32)
-                    .contentShape(Rectangle())
+                    .accessibilityHidden(true)
             }
-            .buttonStyle(.borderless)
         }
         .padding(.vertical, 2)
     }
@@ -110,38 +133,36 @@ struct ExerciseCardSection: View {
     private var subtitle: String {
         let count = exercise.sets.count
         guard count > 0 else { return L("Henüz set yok", "No sets yet") }
-        let done = exercise.sets.filter(\.isCompleted).count
-        return L("\(count) set · \(done) tamamlandı", "\(count) sets · \(done) done")
+        return L("\(count) set", count == 1 ? "1 set" : "\(count) sets")
     }
 }
 
-/// "Set 1: 80 kg x 8 tekrar" satırı + tamamlandı işareti.
+/// "Set 1: 80 kg x 8 tekrar" satırı.
 struct SetRowView: View {
     let setEntry: SetEntry
+    var isEditing: Bool = false
 
     var body: some View {
         HStack(spacing: 12) {
-            Button {
-                withAnimation(.snappy(duration: 0.2)) {
-                    setEntry.isCompleted.toggle()
-                }
-            } label: {
-                Image(systemName: setEntry.isCompleted ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundStyle(setEntry.isCompleted ? Theme.accent : Theme.textSecondary)
-            }
-            .buttonStyle(.borderless)
-            .accessibilityLabel(setEntry.isCompleted ? L("Tamamlandı", "Completed") : L("Tamamlanmadı", "Not completed"))
-
             Text("Set \(setEntry.setNumber):")
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(Theme.textSecondary)
 
-            Text(L("\(WeightFormat.string(setEntry.weight)) kg x \(setEntry.reps) tekrar", "\(WeightFormat.string(setEntry.weight)) kg x \(setEntry.reps) reps"))
-                .font(.body.weight(.semibold).monospacedDigit())
-                .foregroundStyle(setEntry.isCompleted ? Theme.textSecondary : Theme.textPrimary)
+            Text(L(
+                "\(WeightFormat.string(setEntry.weight)) kg x \(setEntry.reps) tekrar",
+                "\(WeightFormat.string(setEntry.weight)) kg x \(setEntry.reps) reps"
+            ))
+            .font(.body.weight(.semibold).monospacedDigit())
+            .foregroundStyle(Theme.textPrimary)
 
             Spacer(minLength: 0)
+
+            if isEditing {
+                Image(systemName: "pencil")
+                    .font(.caption)
+                    .foregroundStyle(Theme.textSecondary)
+                    .accessibilityHidden(true)
+            }
         }
         .padding(.vertical, 2)
     }

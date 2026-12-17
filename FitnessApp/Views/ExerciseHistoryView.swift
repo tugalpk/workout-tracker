@@ -86,10 +86,6 @@ struct ExerciseHistoryView: View {
                                 .font(.body.weight(.semibold).monospacedDigit())
                                 .foregroundStyle(Theme.textPrimary)
                             Spacer(minLength: 0)
-                            if setEntry.isCompleted {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .foregroundStyle(Theme.accent)
-                            }
                         }
                     }
                 } header: {

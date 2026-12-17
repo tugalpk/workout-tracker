@@ -1,143 +1,130 @@
 # Logger Room
 
-Kişisel antrenman, günlük ve gelişim fotoğrafı takibi (SwiftUI + SwiftData, iOS 17+).
-Xcode projesi/hedef adı `FitnessApp`; ana ekranda görünen ad **Logger Room**.
+Kişisel antrenman, günlük ve gelişim fotoğrafı takibi. SwiftUI + SwiftData, iOS 17+,
+tamamen çevrimdışı. Xcode projesi/hedef adı `FitnessApp`; ana ekranda görünen ad **Logger Room**.
 
-SwiftUI + SwiftData, iOS 17+, tamamen offline, koyu tema.
+**Güncel sürüm: v1.6**
 
-## Açma ve Çalıştırma
+## Derleme ve Kurulum
 
-1. Mac'te **Xcode 16 veya üstü** ile `FitnessApp.xcodeproj` dosyasını aç.
-2. *Signing & Capabilities* sekmesinde **Team** olarak kendi Apple ID'ni seç
-   (gerekirse `PRODUCT_BUNDLE_IDENTIFIER` değerini değiştir: `com.tugalp.FitnessApp`).
-3. Bir iPhone simülatörü (veya kendi iPhone'unu) seçip **⌘R**.
+**Mac olmadan (kullanılan yöntem):**
+1. Kodu GitHub'a yükle. `main` dalına her yüklemede `.github/workflows/build-ipa.yml`
+   bulutta bir Mac üzerinde imzasız `FitnessApp.ipa` üretir.
+2. *Actions* → son çalışma → *Artifacts* → **FitnessApp-ipa**'yı indir.
+3. Windows'ta Sideloadly ile kendi Apple ID'nle iPhone'a kur. Ücretsiz Apple ID ile
+   imza 7 gün geçerlidir; aynı Apple ID ile yenilenince veriler korunur.
 
-Proje, Xcode 16'nın *klasör senkronizasyonu* özelliğini kullanır: `FitnessApp/`
-klasörüne eklediğin her `.swift` dosyası otomatik olarak derlemeye dahil olur,
-`project.pbxproj` dosyasını elle düzenlemen gerekmez.
-
-> Xcode 15 kullanıyorsan: Yeni bir *iOS App* projesi oluştur (Interface: SwiftUI,
-> Storage: None), şablonun oluşturduğu `ContentView.swift` ve `…App.swift`
-> dosyalarını sil, ardından buradaki `FitnessApp/` klasörünün içeriğini projeye sürükle.
+**Mac ile:** Xcode 16+ ile `FitnessApp.xcodeproj`'u aç, *Signing & Capabilities*'te
+Team seç, ⌘R. Proje klasör senkronizasyonu kullanır: `FitnessApp/` içine eklenen her
+`.swift` dosyası kendiliğinden derlemeye girer.
 
 ## Klasör Yapısı
 
 ```
 FitnessApp/
+├── .github/workflows/build-ipa.yml   Bulutta imzasız .ipa derlemesi
+├── Design/logo.png                   Uygulama logosu (kaynak)
 ├── FitnessApp.xcodeproj/
 └── FitnessApp/
     ├── FitnessApp.swift              @main + ModelContainer kurulumu
     ├── Models/
-    │   ├── WorkoutDay.swift          @Model – tarih merkezli kök kayıt
-    │   ├── ExerciseEntry.swift       @Model – hareket
+    │   ├── WorkoutDay.swift          @Model – gün kaydı (antrenman + günlük + kilo + fotoğraf)
+    │   ├── ExerciseEntry.swift       @Model – o günkü hareket
     │   ├── SetEntry.swift            @Model – set
     │   ├── ExerciseDefinition.swift  @Model – kullanıcının hareket kütüphanesi
+    │   ├── MuscleGroup.swift         @Model – hedef bölge (hazır + kullanıcı eklediği)
     │   ├── ProgressPhoto.swift       @Model – gelişim fotoğrafı (uygulama içinde saklanır)
-    │   ├── DayOperations.swift       Journal ve fotoğraf işlemleri
+    │   ├── WorkoutOperations.swift   Antrenman/hareket/set ekleme ve silme
     │   ├── LibraryOperations.swift   Kütüphane: bul/oluştur, yeniden adlandır, geçmiş
-    │   ├── DraftModels.swift         Form taslakları (DraftExercise / DraftSet)
-    │   └── WorkoutOperations.swift   Tüm SwiftData ekleme/silme işlemleri
+    │   ├── MuscleOperations.swift    Bölgeler: hazır bölgeler, durum ve sıralama
+    │   ├── DayOperations.swift       Journal ve fotoğraf işlemleri
+    │   └── DraftModels.swift         Form taslakları
     ├── Utilities/
-    │   ├── DateHelpers.swift         Hafta hesapları (M T W T F S S) + gün filtreleme
-    │   ├── Formatting.swift          "82,5" gibi girişlerin çözümlenmesi
-    │   ├── Theme.swift               Renk paleti (#09090D, #16161D, #2A2A35)
-    │   ├── ImageProcessing.swift     Fotoğraf küçültme + önizleme üretimi
-    │   └── PreviewData.swift         Canvas önizlemeleri için örnek veri
-    ├── Components/
-    │   ├── WeekCalendarView.swift    Haftalık takvim şeridi + gün daireleri
-    │   ├── ExerciseCardSection.swift Hareket kartı + set satırları (swipe-to-delete)
-    │   ├── DraftExerciseSection.swift Hareket/set giriş formu (.decimalPad / .numberPad)
-    │   ├── EmptyDayView.swift        ContentUnavailableView + "+ Antrenman Ekle"
-    │   ├── WeekCalendarScaffold.swift Journal/Photo için ortak takvim iskeleti
-    │   ├── PhotoGrid.swift           Fotoğraf küçük resmi + tarihe göre ızgara
-    │   └── CameraPicker.swift        Kamera
-    ├── Views/
-    │   ├── MainTabView.swift         TabView: Photo Library · My Workouts · Journal
-    │   ├── MyWorkoutsView.swift      Takvim + seçili gün, haftalık @Query
-    │   ├── WorkoutDetailView.swift   Seçili günün antrenmanı
-    │   ├── AddWorkoutSheet.swift     Yeni antrenman (başlık + hareketler + setler)
-    │   ├── ExerciseFormSheet.swift   Hareket ekle / adını düzenle
-    │   ├── SetFormSheet.swift        Set ekle / düzenle (−/+ butonlu)
-    │   ├── ExercisePickerView.swift  Kütüphaneden hareket ara / seç / yeni ekle
-    │   ├── ExerciseHistoryView.swift Hareket geçmişi, en iyi set, tahmini 1RM, grafik
-    │   ├── JournalView.swift         Günlük not + vücut ağırlığı + kilo trendi
-    │   ├── PhotoLibraryView.swift    Günün fotoğrafları + tüm fotoğraflar
-    │   ├── PhotoViewer.swift         Tam ekran görüntüleme / silme
-    │   ├── PhotoCompareView.swift    Önce / sonra karşılaştırma
-    │   ├── SettingsView.swift        Tema: açık/koyu/sistem + vurgu rengi
-    │   └── PlaceholderView.swift     (artık kullanılmıyor)
-    └── Assets.xcassets/
+    │   ├── DateHelpers.swift         Hafta hesapları, gün filtreleme, tarih metinleri
+    │   ├── Localization.swift        Dil seçimi, L("Türkçe", "English")
+    │   ├── Theme.swift               Renkler, açık/koyu tema, vurgu rengi ayarları
+    │   ├── RegionReminders.swift     Bölge hatırlatma bildirimleri
+    │   ├── Formatting.swift          Sayı çözümleme ve biçimlendirme
+    │   ├── ImageProcessing.swift     Fotoğraf küçültme + önizleme
+    │   └── PreviewData.swift         Xcode önizlemeleri için örnek veri
+    ├── Components/                   Takvim şeridi, hareket kartı, formlar, fotoğraf ızgarası…
+    ├── Views/                        Sekmeler, sayfalar ve sheet'ler
+    └── Assets.xcassets/              İkon ve vurgu rengi
 ```
 
 ## Mimari Notlar
 
-- **Tek gün = tek `WorkoutDay`.** `date` her zaman 00:00'a normalize edilir.
-  `WorkoutOperations.createWorkout` aynı güne ikinci kayıt açmaz, mevcut kayda ekler.
-- **Haftalık filtreleme:** `MyWorkoutsView` seçili haftanın Pazartesi–Pazar aralığını
-  tek bir `@Query` ile çeker. Bu sonuç hem takvimdeki noktaları hem de seçili günün
-  içeriğini besler. Hafta değişince sorgu yeni aralıkla yeniden kurulur.
+- **Tek gün = tek `WorkoutDay`.** `date` her zaman 00:00'a normalize edilir. Antrenman,
+  günlük notu, kilo ve fotoğraflar bu kayıtta birleşir; gün tamamen boşalınca kayıt silinir.
+- **Ortak takvim:** Seçili gün `MainTabView`'da tutulur ve üç sekmeye paylaştırılır.
+  Her sekme seçili haftayı tek bir `@Query` ile çeker.
+- **Hareket kütüphanesi:** Her `ExerciseEntry` bir `ExerciseDefinition`'a bağlıdır;
+  geçmiş, önceki seans ve bölge takibi bu bağlantı üzerinden hesaplanır.
 - **Sıralama:** SwiftData ilişki dizileri sırasızdır; görüntüleme `orderIndex` ve
-  `setNumber` ile yapılır, silmeden sonra numaralar yeniden düzenlenir.
-- **Cascade silme:** `WorkoutDay` → `ExerciseEntry` → `SetEntry`.
-- **Faz 2/3 için hazır alanlar:** `WorkoutDay.journalNote`, `WorkoutDay.photoIdentifiers`.
-  Journal ve Photo Library sekmeleri aynı `date` anahtarıyla bu kayda bağlanacak.
+  `setNumber` ile yapılır.
+- **Tema ve dil:** `ThemeSettings` (`@Observable`) vurgu rengini, açık/koyu tercihini ve
+  dili tutar; değişince ekranlar kendiliğinden yeniden çizilir.
 
 ## Kullanım
 
-- Takvim: günlere dokun, oklarla veya şeridi sağa/sola kaydırarak hafta değiştir.
-  Sol üstteki **Bugün** seni bugüne döndürür.
-- Set satırına dokun → düzenle · sola kaydır → sil / düzenle · daireye dokun → tamamlandı.
-- Hareket başlık satırını sola kaydır → hareketi sil.
-- Başlığın yanındaki **⋯** menüsü: adı düzenle, hareket ekle, antrenmanı sil.
+- **Takvim:** Güne dokun; oklarla ya da şeridi kaydırarak hafta değiştir. **Bugün**
+  seni bugüne döndürür. Henüz gelmemiş günler koyu görünür ama seçilebilir.
+- **Antrenman:** Gün görüntüleme modunda açılır. Eklemek, düzenlemek ya da silmek için
+  başlığın yanındaki **Düzenle**'ye dokun; bitince **Bitti**.
+- **Hareket geçmişi:** Hareket kartının başlığına dokun.
+- **Bölgeler:** My Workouts'un üstündeki satıra dokun.
+- **Ayarlar:** Sağ üstteki dişli: dil, görünüm, vurgu rengi, hatırlatmalar.
 
-## Hareket Kütüphanesi (v1.1)
+## Sürüm Notları
 
-- Uygulama hazır hareketlerle gelmez. Bir hareketi ilk kez kaydettiğinde kütüphaneye eklenir;
-  sonraki antrenmanlarda "Hareket seç veya ara" ile aratıp seçersin.
-- Seçilen hareketin önceki seansı gösterilir ve setler boşsa o seansın değerleriyle doldurulur.
-- Yeni antrenman eklerken "Önceki antrenmanı tekrarla" ile geçmiş bir antrenmanı
-  (hareketleri ve son setleriyle) tek dokunuşla kopyalayabilirsin.
-- Hareket kartının başlığına dokun → o hareketin tüm geçmişi (seanslar, en ağır set,
-  tahmini 1RM, ağırlık grafiği). Geçmiş ekranındaki kalem simgesi hareketi tüm kayıtlarda
-  yeniden adlandırır; aynı adda başka hareket varsa ikisini birleştirir.
-- Önceki sürümde girilen hareketler ilk açılışta adlarına göre kütüphaneye otomatik bağlanır.
+### v1.6
+**Yeni**
+- Antrenman artık görüntüleme modunda açılıyor: "Set Ekle", "Hareket Ekle", hareket
+  menüleri ve kaydırarak silme yalnızca **Düzenle**'ye basınca görünüyor.
+- İçinde hareket olmayan bir antrenmanda, Düzenle'ye dokunarak eklenebileceğini söyleyen
+  kısa bir not çıkıyor.
 
-## Journal ve Photo Library (v1.2)
+**Değişiklikler**
+- Setlerdeki "tamamlandı" işareti kaldırıldı; girilen her set yapılmış sayılıyor.
+  Hareket kartında artık yalnızca set sayısı yazıyor.
+- Türkçe'de takvimdeki gün kısaltmaları tek harf oldu: P S Ç P C C P.
 
-- **Ortak takvim:** Seçili gün üç sekmede paylaşılır. Bir günü seçip sekme değiştirince
-  aynı günün antrenmanını, notunu ve fotoğraflarını görürsün. Takvimdeki noktalar her
-  sekmede o sekmenin içeriğini gösterir.
-- **Journal:** Serbest not ve vücut ağırlığı; ikisi de isteğe bağlı ve bağımsız.
-  Yazdıkça otomatik kaydedilir. Önceki kiloya göre fark ve son 90 günün kilo grafiği gösterilir.
-- **Photo Library:** Galeriden (çoklu seçim) veya kamerayla fotoğraf ekleme. Fotoğrafların
-  küçültülmüş kopyası uygulamanın içinde saklanır, galeriden silsen de kaybolmaz.
-  Tüm fotoğraflar tarihe göre ızgarada; tarihe dokununca o güne gidilir.
-- **Karşılaştır:** İki fotoğraf yan yana, aradaki gün sayısı ve (Journal'da girildiyse) kilo farkı.
-- Antrenmanı silmek o günün notunu, kilosunu ve fotoğraflarını silmez.
+### v1.5
+**Yeni**
+- **Hedef bölgeler:** Yeni bir hareket ilk kez seçildiğinde hangi bölgeyi çalıştırdığı
+  soruluyor. Hazır bölgeler Göğüs, Sırt, Omuz, Biceps, Triceps, Bacak, Karın ve Ön kol;
+  listede olmayan bölge eklenebiliyor, bir hareket birden fazla bölgeye bağlanabiliyor.
+- **Bölge takibi:** My Workouts'un üstünde en uzun süredir çalışılmayan bölge gösteriliyor.
+  Bölgeler ekranında tüm bölgeler ve her bölgenin hareketleri, en uzun süredir
+  yapılmayandan en yeniye sıralı.
+- **Hatırlatmalar:** Bir bölge eşik kadar gündür (varsayılan 7) çalışılmadıysa akşam
+  18:00'de bildirim geliyor. Ayarlar'dan açılıp kapatılıyor.
+- **Dil seçimi:** Türkçe / English, anında geçiş. Tarihler, sayılar, hazır bölge ve renk
+  adları da seçili dile göre yazılıyor.
+- Takvimde henüz gelmemiş günler daha koyu ve sönük gösteriliyor.
 
-## Tema ve Logo (v1.3)
+### v1.3
+**Yeni**
+- Tema ayarları: Sistem / Koyu / Açık görünüm ve 8 vurgu rengi (varsayılan Lavanta).
+- Uygulamanın adı **Logger Room** oldu; yeni biceps logosu.
 
-- Her sekmenin sağ üstündeki dişli → **Ayarlar**: Görünüm (Sistem / Koyu / Açık) ve
-  8 vurgu rengi (varsayılan: Lavanta `#6049B0`). Seçim anında uygulanır ve hatırlanır.
-- Açık temada her vurgu renginin okunabilir, daha koyu bir tonu kullanılır.
-- Uygulama adı **Logger Room**, ikon `Design/logo.png` (siyah zemin, beyaz biceps).
+### v1.2
+**Yeni**
+- **Journal:** Serbest not ve vücut ağırlığı, birbirinden bağımsız ve otomatik kaydediliyor;
+  kilo farkı ve son 90 günün kilo grafiği.
+- **Photo Library:** Galeriden ya da kamerayla fotoğraf ekleme, tarihe göre ızgara,
+  tam ekran görüntüleme, önce/sonra karşılaştırma.
+- Üç sekme ortak takvimi paylaşıyor.
 
-## Hedef Bölgeler (v1.4)
+**Düzeltmeler**
+- Fotoğraf ızgarasındaki derleme hatası giderildi.
 
-- Kütüphanede olmayan bir hareketi ilk kez seçtiğinde (ya da bölgesi girilmemiş eski bir
-  hareketi seçtiğinde) "Bu hareket hangi bölgeyi çalıştırıyor?" sorulur. Hazır bölgeler:
-  Göğüs, Sırt, Omuz, Biceps, Triceps, Bacak, Karın, Ön kol; listede olmayan bölge eklenebilir.
-  Bir hareket birden fazla bölgeye bağlanabilir. Sonradan hareket geçmişi ekranından düzenlenir.
-- **My Workouts** üstündeki satır en uzun süredir çalışılmayan bölgeyi gösterir; dokununca
-  **Bölgeler** açılır: tüm bölgeler en uzun süredir çalışılmayandan en yeniye sıralı.
-  Bölgeye dokununca o bölgenin hareketleri de aynı şekilde sıralanır.
-- **Ayarlar → Hatırlatmalar:** Bir bölge eşik kadar gündür (varsayılan 7) çalışılmadıysa
-  akşam 18:00'de yerel bildirim gelir. Plan, uygulamadan her çıkışta güncellenir.
+### v1.1
+**Yeni**
+- Hareket kütüphanesi: bir kez girilen hareket sonraki antrenmanlarda aranıp seçiliyor.
+- Önceki seansın setleri yeni sete otomatik dolduruluyor.
+- Hareket geçmişi ekranı: seanslar, en ağır set, tahmini 1RM, ağırlık grafiği.
+- "Önceki antrenmanı tekrarla" ile geçmiş bir antrenmanı tek dokunuşla kopyalama.
 
-## Dil ve takvim (v1.5)
-
-- **Ayarlar → Dil:** Türkçe / English. Değişiklik anında uygulanır; tarihler, sayılar
-  (82,5 / 82.5), hazır bölge ve renk adları, bildirim metni de seçili dile göre yazılır.
-  Metinler `L("Türkçe", "English")` ile yazılır (`Utilities/Localization.swift`).
-  Kullanıcının kendi girdiği hareket ve bölge adları çevrilmez.
-- Takvimde henüz gelmemiş günler daha koyu ve sönük gösterilir; seçilebilmeye devam eder.
+### v1.0
+- İlk sürüm: haftalık takvim, antrenman / hareket / set ekleme, düzenleme ve silme.

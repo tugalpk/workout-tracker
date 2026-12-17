@@ -2,6 +2,9 @@ import SwiftUI
 import SwiftData
 
 /// Seçili günün antrenmanı: başlık + hareket kartları + set listeleri.
+///
+/// Varsayılan olarak görüntüleme modunda açılır; ekleme/düzenleme/silme kontrolleri
+/// yalnızca "Düzenle"ye basınca görünür. Böylece geçmiş günleri incelerken ekran sade kalır.
 struct WorkoutDetailView: View {
     @Environment(\.modelContext) private var modelContext
     let workout: WorkoutDay
@@ -10,6 +13,7 @@ struct WorkoutDetailView: View {
     @State private var isRenaming = false
     @State private var renameText = ""
     @State private var isConfirmingDelete = false
+    @State private var isEditing = false
 
     var body: some View {
         List {
@@ -22,6 +26,7 @@ struct WorkoutDetailView: View {
             ForEach(workout.sortedExercises) { exercise in
                 ExerciseCardSection(
                     exercise: exercise,
+                    isEditing: isEditing,
                     onEdit: { activeSheet = .editExercise(exercise) },
                     onDelete: {
                         withAnimation { WorkoutOperations.delete(exercise, in: modelContext) }
@@ -37,17 +42,29 @@ struct WorkoutDetailView: View {
                 )
             }
 
-            Section {
-                Button {
-                    activeSheet = .newExercise(workout)
-                } label: {
-                    Label(L("Hareket Ekle", "Add Exercise"), systemImage: "plus")
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(Theme.accent)
-                        .frame(maxWidth: .infinity)
+            if isEditing {
+                Section {
+                    Button {
+                        activeSheet = .newExercise(workout)
+                    } label: {
+                        Label(L("Hareket Ekle", "Add Exercise"), systemImage: "plus")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(Theme.accent)
+                            .frame(maxWidth: .infinity)
+                    }
                 }
+                .listRowBackground(Theme.card)
+            } else if workout.exercises.isEmpty {
+                Section {
+                    Text(L(
+                        "Bu antrenmanda henüz hareket yok. Eklemek için Düzenle'ye dokun.",
+                        "No exercises in this workout yet. Tap Edit to add some."
+                    ))
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.textSecondary)
+                }
+                .listRowBackground(Theme.card)
             }
-            .listRowBackground(Theme.card)
         }
         .listStyle(.insetGrouped)
         .listSectionSpacing(14)
@@ -93,33 +110,47 @@ struct WorkoutDetailView: View {
 
             Spacer(minLength: 0)
 
-            Menu {
+            HStack(spacing: 8) {
+                if isEditing {
+                    Menu {
+                        Button {
+                            renameText = workout.title
+                            isRenaming = true
+                        } label: {
+                            Label(L("Adı Düzenle", "Rename"), systemImage: "pencil")
+                        }
+                        Divider()
+                        Button(role: .destructive) {
+                            isConfirmingDelete = true
+                        } label: {
+                            Label(L("Antrenmanı Sil", "Delete Workout"), systemImage: "trash")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(Theme.textPrimary)
+                            .frame(width: 36, height: 36)
+                            .background(Circle().fill(Theme.card))
+                            .overlay(Circle().strokeBorder(Theme.border, lineWidth: 1))
+                    }
+                    .buttonStyle(.borderless)
+                }
+
                 Button {
-                    renameText = workout.title
-                    isRenaming = true
+                    withAnimation(.snappy(duration: 0.25)) {
+                        isEditing.toggle()
+                    }
                 } label: {
-                    Label(L("Adı Düzenle", "Rename"), systemImage: "pencil")
+                    Text(isEditing ? L("Bitti", "Done") : L("Düzenle", "Edit"))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(isEditing ? Theme.onAccent : Theme.textPrimary)
+                        .padding(.horizontal, 14)
+                        .frame(height: 36)
+                        .background(Capsule().fill(isEditing ? Theme.accent : Theme.card))
+                        .overlay(Capsule().strokeBorder(isEditing ? Color.clear : Theme.border, lineWidth: 1))
                 }
-                Button {
-                    activeSheet = .newExercise(workout)
-                } label: {
-                    Label(L("Hareket Ekle", "Add Exercise"), systemImage: "plus")
-                }
-                Divider()
-                Button(role: .destructive) {
-                    isConfirmingDelete = true
-                } label: {
-                    Label(L("Antrenmanı Sil", "Delete Workout"), systemImage: "trash")
-                }
-            } label: {
-                Image(systemName: "ellipsis")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(Theme.textPrimary)
-                    .frame(width: 36, height: 36)
-                    .background(Circle().fill(Theme.card))
-                    .overlay(Circle().strokeBorder(Theme.border, lineWidth: 1))
+                .buttonStyle(.borderless)
             }
-            .buttonStyle(.borderless)
         }
     }
 

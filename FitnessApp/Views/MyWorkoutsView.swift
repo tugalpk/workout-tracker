@@ -93,6 +93,7 @@ private struct WeekWorkoutsScreen: View {
 
                 if let workout = selectedWorkout {
                     WorkoutDetailView(workout: workout, activeSheet: $activeSheet)
+                        .id(workout.id)
                 } else {
                     EmptyDayView(date: selectedDate) {
                         activeSheet = .newWorkout(selectedDate)

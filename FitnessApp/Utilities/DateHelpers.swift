@@ -10,7 +10,7 @@ enum DateHelpers {
     static var weekdaySymbols: [String] {
         ThemeSettings.shared.language == .en
             ? ["M", "T", "W", "T", "F", "S", "S"]
-            : ["Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz"]
+            : ["P", "S", "Ç", "P", "C", "C", "P"]
     }
 
     /// Uygulamada seçili dilin bölge ayarı.
