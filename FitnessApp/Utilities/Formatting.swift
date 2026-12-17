@@ -24,6 +24,11 @@ enum NumberParsing {
 enum WeightFormat {
     /// 80 → "80", 82.5 → "82,5" (cihaz diline göre), binlik ayırıcı yok.
     static func string(_ weight: Double) -> String {
-        weight.formatted(.number.precision(.fractionLength(0...2)).grouping(.never))
+        weight.formatted(
+            .number
+                .precision(.fractionLength(0...2))
+                .grouping(.never)
+                .locale(ThemeSettings.shared.language.locale)
+        )
     }
 }

@@ -7,6 +7,7 @@ import SwiftData
 /// - Seçim, ad (`String`) olarak geri döner; kütüphane kaydı antrenman kaydedilince oluşur.
 struct ExercisePickerView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
     @Query(sort: \ExerciseDefinition.name) private var definitions: [ExerciseDefinition]
 
     let currentName: String
@@ -15,6 +16,15 @@ struct ExercisePickerView: View {
     @State private var searchText = ""
     @State private var isSearchPresented = false
     @State private var historyTarget: ExerciseDefinition?
+    @State private var pendingGroupSelection: PendingExercise?
+    @State private var finishedName: String?
+
+    /// Hedef bölgesi henüz bilinmeyen, seçilmek üzere olan hareket.
+    private struct PendingExercise: Identifiable {
+        let id = UUID()
+        let name: String
+        let existing: ExerciseDefinition?
+    }
 
     private var query: String { searchText.trimmed }
 
@@ -40,9 +50,9 @@ struct ExercisePickerView: View {
             if !query.isEmpty && exactMatch == nil {
                 Section {
                     Button {
-                        pick(query)
+                        choose(query)
                     } label: {
-                        Label("“\(query)” yeni hareket olarak ekle", systemImage: "plus.circle.fill")
+                        Label(L("“\(query)” yeni hareket olarak ekle", "Add “\(query)” as a new exercise"), systemImage: "plus.circle.fill")
                             .font(.body.weight(.semibold))
                             .foregroundStyle(Theme.accent)
                     }
@@ -53,10 +63,10 @@ struct ExercisePickerView: View {
             if library.isEmpty && query.isEmpty {
                 Section {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Henüz kayıtlı hareket yok")
+                        Text(L("Henüz kayıtlı hareket yok", "No saved exercises yet"))
                             .font(.headline)
                             .foregroundStyle(Theme.textPrimary)
-                        Text("Yukarıdaki kutuya hareketin adını yaz. Bir kez kaydettiğin hareketler burada listelenir ve sonraki antrenmanlarda aratıp seçebilirsin.")
+                        Text(L("Yukarıdaki kutuya hareketin adını yaz. Bir kez kaydettiğin hareketler burada listelenir ve sonraki antrenmanlarda aratıp seçebilirsin.", "Type an exercise name in the box above. Exercises you save once are listed here, so you can search and pick them in future workouts."))
                             .font(.subheadline)
                             .foregroundStyle(Theme.textSecondary)
                     }
@@ -69,7 +79,7 @@ struct ExercisePickerView: View {
                 Section {
                     ForEach(results) { definition in
                         Button {
-                            pick(definition.name)
+                            choose(definition.name)
                         } label: {
                             LibraryRow(
                                 definition: definition,
@@ -80,7 +90,7 @@ struct ExercisePickerView: View {
                             Button {
                                 historyTarget = definition
                             } label: {
-                                Label("Geçmiş", systemImage: "clock.arrow.circlepath")
+                                Label(L("Geçmiş", "History"), systemImage: "clock.arrow.circlepath")
                             }
                             .tint(Color(hex: 0x4A4A5A))
                         }
@@ -88,20 +98,20 @@ struct ExercisePickerView: View {
                             Button {
                                 historyTarget = definition
                             } label: {
-                                Label("Geçmişi Gör", systemImage: "clock.arrow.circlepath")
+                                Label(L("Geçmişi Gör", "View History"), systemImage: "clock.arrow.circlepath")
                             }
                         }
                     }
                 } header: {
-                    Text(query.isEmpty ? "Son kullanılanlar" : "Sonuçlar")
+                    Text(query.isEmpty ? L("Son kullanılanlar", "Recently used") : L("Sonuçlar", "Results"))
                         .textCase(nil)
                 } footer: {
-                    Text("Geçmişi görmek için bir hareketi sola kaydır.")
+                    Text(L("Geçmişi görmek için bir hareketi sola kaydır.", "Swipe an exercise left to see its history."))
                 }
                 .listRowBackground(Theme.card)
             } else if !query.isEmpty && !library.isEmpty {
                 Section {
-                    Text("“\(query)” ile eşleşen kayıtlı hareket yok.")
+                    Text(L("“\(query)” ile eşleşen kayıtlı hareket yok.", "No saved exercise matches “\(query)”."))
                         .font(.subheadline)
                         .foregroundStyle(Theme.textSecondary)
                 }
@@ -115,21 +125,50 @@ struct ExercisePickerView: View {
             text: $searchText,
             isPresented: $isSearchPresented,
             placement: .navigationBarDrawer(displayMode: .always),
-            prompt: "Hareket ara veya yeni ad yaz"
+            prompt: Text(L("Hareket ara veya yeni ad yaz", "Search or type a new name"))
         )
         .autocorrectionDisabled()
         .textInputAutocapitalization(.words)
         .onSubmit(of: .search) {
             guard !query.isEmpty else { return }
-            pick(exactMatch?.name ?? query)
+            choose(exactMatch?.name ?? query)
         }
-        .navigationTitle("Hareket Seç")
+        .navigationTitle(L("Hareket Seç", "Select Exercise"))
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $historyTarget) { definition in
             ExerciseHistoryView(definition: definition)
         }
         .onAppear {
             if library.isEmpty { isSearchPresented = true }
+        }
+        .sheet(item: $pendingGroupSelection, onDismiss: {
+            if let name = finishedName {
+                finishedName = nil
+                pick(name)
+            }
+        }) { pending in
+            MuscleGroupSelectionView(
+                exerciseName: pending.name,
+                initiallySelected: pending.existing?.muscleGroups ?? [],
+                confirmTitle: L("Devam", "Continue")
+            ) { groups in
+                let definition = LibraryOperations.findOrCreate(named: pending.name, in: modelContext)
+                MuscleOperations.setGroups(groups, for: definition, in: modelContext)
+                finishedName = definition.name
+            }
+            .presentationBackground(Theme.background)
+        }
+    }
+
+    /// Hareketin hedef bölgesi biliniyorsa doğrudan seçer, bilinmiyorsa önce sorar.
+    private func choose(_ name: String) {
+        let clean = name.trimmed
+        guard !clean.isEmpty else { return }
+        let existing = LibraryOperations.find(named: clean, in: modelContext)
+        if let existing, !existing.muscleGroups.isEmpty {
+            pick(existing.name)
+        } else {
+            pendingGroupSelection = PendingExercise(name: existing?.name ?? clean, existing: existing)
         }
     }
 
@@ -150,8 +189,14 @@ private struct LibraryRow: View {
                 Text(definition.name)
                     .font(.body.weight(.semibold))
                     .foregroundStyle(Theme.textPrimary)
+                if let groups = definition.muscleGroupSummary {
+                    Text(groups)
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(Theme.accent)
+                        .lineLimit(1)
+                }
                 if let last = definition.sessions.first {
-                    Text("Son: \(LibraryOperations.summary(of: last))")
+                    Text(L("Son: \(LibraryOperations.summary(of: last))", "Last: \(LibraryOperations.summary(of: last))"))
                         .font(.caption)
                         .foregroundStyle(Theme.textSecondary)
                         .lineLimit(1)

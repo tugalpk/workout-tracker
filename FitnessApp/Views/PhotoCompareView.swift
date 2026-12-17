@@ -17,7 +17,7 @@ struct PhotoCompareView: View {
     enum Side: String, Identifiable {
         case before, after
         var id: String { rawValue }
-        var title: String { self == .before ? "Önce" : "Sonra" }
+        var title: String { self == .before ? L("Önce", "Before") : L("Sonra", "After") }
     }
 
     init(days: [WorkoutDay]) {
@@ -40,12 +40,12 @@ struct PhotoCompareView: View {
                 .padding(16)
             }
             .background(Theme.background)
-            .navigationTitle("Karşılaştır")
+            .navigationTitle(L("Karşılaştır", "Compare"))
             .navigationBarTitleDisplayMode(.inline)
             .darkNavigationBar()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Kapat") { dismiss() }
+                    Button(L("Kapat", "Close")) { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -55,7 +55,7 @@ struct PhotoCompareView: View {
                     } label: {
                         Image(systemName: "arrow.left.arrow.right")
                     }
-                    .accessibilityLabel("Yer değiştir")
+                    .accessibilityLabel(L("Yer değiştir", "Swap"))
                     .disabled(before == nil || after == nil)
                 }
             }
@@ -93,7 +93,7 @@ struct PhotoCompareView: View {
                         VStack(spacing: 6) {
                             Image(systemName: "plus.circle")
                                 .font(.title2)
-                            Text("Fotoğraf seç")
+                            Text(L("Fotoğraf seç", "Choose photo"))
                                 .font(.caption)
                         }
                         .foregroundStyle(Theme.textSecondary)
@@ -106,10 +106,10 @@ struct PhotoCompareView: View {
                 )
 
                 if let day = photo?.day {
-                    Text(day.date.formatted(.dateTime.day().month(.abbreviated).year()))
+                    Text(DateHelpers.shortDate(day.date, withYear: true))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Theme.textPrimary)
-                    Text(day.bodyWeight.map { "\(WeightFormat.string($0)) kg" } ?? "Kilo girilmemiş")
+                    Text(day.bodyWeight.map { "\(WeightFormat.string($0)) kg" } ?? L("Kilo girilmemiş", "No weight logged"))
                         .font(.caption)
                         .foregroundStyle(Theme.textSecondary)
                 }
@@ -126,17 +126,17 @@ struct PhotoCompareView: View {
                 .dateComponents([.day], from: beforeDay.date, to: afterDay.date).day ?? 0
 
             VStack(alignment: .leading, spacing: 8) {
-                Label("\(abs(dayCount)) gün arayla", systemImage: "calendar")
+                Label(L("\(abs(dayCount)) gün arayla", "\(abs(dayCount)) days apart"), systemImage: "calendar")
                 if let w1 = beforeDay.bodyWeight, let w2 = afterDay.bodyWeight {
                     let delta = ((w2 - w1) * 10).rounded() / 10
                     Label(
                         delta == 0
-                            ? "Kilo değişmedi"
-                            : "Kilo farkı: \(delta > 0 ? "+" : "−")\(WeightFormat.string(abs(delta))) kg",
+                            ? L("Kilo değişmedi", "No weight change")
+                            : L("Kilo farkı: ", "Weight change: ") + (delta > 0 ? "+" : "−") + "\(WeightFormat.string(abs(delta))) kg",
                         systemImage: "scalemass"
                     )
                 } else {
-                    Label("Kilo farkı için iki günde de Journal'a kilo gir.", systemImage: "scalemass")
+                    Label(L("Kilo farkı için iki günde de Journal'a kilo gir.", "Log your weight in Journal on both days to see the difference."), systemImage: "scalemass")
                         .foregroundStyle(Theme.textSecondary)
                 }
             }
@@ -201,12 +201,12 @@ private struct PhotoChooser: View {
                 .padding(16)
             }
             .background(Theme.background)
-            .navigationTitle("\(title) fotoğrafı")
+            .navigationTitle(L("\(title) fotoğrafı", "\(title) photo"))
             .navigationBarTitleDisplayMode(.inline)
             .darkNavigationBar()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Vazgeç") { dismiss() }
+                    Button(L("Vazgeç", "Cancel")) { dismiss() }
                 }
             }
         }

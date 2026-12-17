@@ -19,6 +19,9 @@ final class ExerciseDefinition {
     @Relationship(deleteRule: .nullify, inverse: \ExerciseEntry.definition)
     var entries: [ExerciseEntry] = []
 
+    /// Hedef bölgeler (ters ilişki: `MuscleGroup.exercises`).
+    var muscleGroups: [MuscleGroup] = []
+
     init(name: String) {
         self.id = UUID()
         self.name = name
@@ -44,6 +47,21 @@ extension ExerciseDefinition {
 
     var lastPerformedDate: Date? {
         sessions.first?.workoutDay?.date
+    }
+
+    /// Verilen günün sonuna kadar yapılmış son seansın tarihi (ileri tarihli kayıtlar hariç).
+    func lastPerformedDate(onOrBefore date: Date) -> Date? {
+        let limit = DateHelpers.addingDays(1, to: DateHelpers.startOfDay(date))
+        return sessions.first { ($0.workoutDay?.date ?? .distantFuture) < limit }?.workoutDay?.date
+    }
+
+    var sortedMuscleGroups: [MuscleGroup] {
+        muscleGroups.sorted { $0.sortOrder == $1.sortOrder ? $0.name < $1.name : $0.sortOrder < $1.sortOrder }
+    }
+
+    var muscleGroupSummary: String? {
+        let names = sortedMuscleGroups.map(\.displayName)
+        return names.isEmpty ? nil : names.joined(separator: ", ")
     }
 
     /// Verilen günden ÖNCEKİ en son seans (aynı gün hariç). `date` nil ise en son seans.

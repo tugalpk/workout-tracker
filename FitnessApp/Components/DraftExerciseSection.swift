@@ -39,14 +39,14 @@ struct DraftExerciseSection: View {
                 HStack(spacing: 10) {
                     Image(systemName: "magnifyingglass")
                         .foregroundStyle(Theme.textSecondary)
-                    Text(exercise.trimmedName.isEmpty ? "Hareket seç veya ara" : exercise.name)
+                    Text(exercise.trimmedName.isEmpty ? L("Hareket seç veya ara", "Select or search exercise") : exercise.name)
                         .font(.headline)
                         .foregroundStyle(exercise.trimmedName.isEmpty ? Theme.textSecondary : Theme.textPrimary)
                 }
             }
 
             if let previous = exercise.previousSummary {
-                Label("Önceki: \(previous)", systemImage: "clock.arrow.circlepath")
+                Label(L("Önceki: \(previous)", "Previous: \(previous)"), systemImage: "clock.arrow.circlepath")
                     .font(.caption)
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(2)
@@ -68,7 +68,7 @@ struct DraftExerciseSection: View {
                     exercise.addSet()
                 }
             } label: {
-                Label("Set Ekle", systemImage: "plus.circle.fill")
+                Label(L("Set Ekle", "Add Set"), systemImage: "plus.circle.fill")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Theme.accent)
             }
@@ -77,7 +77,7 @@ struct DraftExerciseSection: View {
                 Text(headerTitle)
                 Spacer()
                 if canRemove {
-                    Button("Kaldır", role: .destructive, action: onRemove)
+                    Button(L("Kaldır", "Remove"), role: .destructive, action: onRemove)
                         .font(.caption.weight(.semibold))
                 }
             }
@@ -136,7 +136,7 @@ struct DraftSetRow: View {
             NumericInputField(
                 placeholder: "0",
                 text: $draftSet.repsText,
-                unit: "tekrar",
+                unit: L("tekrar", "reps"),
                 keyboard: .numberPad,
                 field: .reps(draftSet.id),
                 focus: focus

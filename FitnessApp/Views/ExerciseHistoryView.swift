@@ -9,6 +9,7 @@ struct ExerciseHistoryView: View {
     @State private var definition: ExerciseDefinition
     @State private var isRenaming = false
     @State private var renameText = ""
+    @State private var isEditingGroups = false
 
     init(definition: ExerciseDefinition) {
         _definition = State(initialValue: definition)
@@ -28,6 +29,26 @@ struct ExerciseHistoryView: View {
     var body: some View {
         List {
             Section {
+                Button {
+                    isEditingGroups = true
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "figure.strengthtraining.traditional")
+                            .foregroundStyle(Theme.textSecondary)
+                        Text(definition.muscleGroupSummary ?? L("Hedef bölge ekle", "Add target muscle"))
+                            .foregroundStyle(definition.muscleGroups.isEmpty ? Theme.accent : Theme.textPrimary)
+                        Spacer()
+                        Text(L("Düzenle", "Edit"))
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.accent)
+                    }
+                }
+            } header: {
+                Text(L("Hedef Bölge", "Target Muscle")).textCase(nil)
+            }
+            .listRowBackground(Theme.card)
+
+            Section {
                 summaryGrid
             }
             .listRowBackground(Theme.card)
@@ -36,14 +57,14 @@ struct ExerciseHistoryView: View {
                 Section {
                     chart
                 } header: {
-                    Text("En ağır set (kg)").textCase(nil)
+                    Text(L("En ağır set (kg)", "Heaviest set (kg)")).textCase(nil)
                 }
                 .listRowBackground(Theme.card)
             }
 
             if sessions.isEmpty {
                 Section {
-                    Text("Bu hareket için henüz kayıtlı seans yok.")
+                    Text(L("Bu hareket için henüz kayıtlı seans yok.", "No sessions logged for this exercise yet."))
                         .foregroundStyle(Theme.textSecondary)
                 }
                 .listRowBackground(Theme.card)
@@ -52,7 +73,7 @@ struct ExerciseHistoryView: View {
             ForEach(sessions) { entry in
                 Section {
                     if entry.sortedSets.isEmpty {
-                        Text("Set girilmemiş")
+                        Text(L("Set girilmemiş", "No sets logged"))
                             .font(.subheadline)
                             .foregroundStyle(Theme.textSecondary)
                     }
@@ -61,7 +82,7 @@ struct ExerciseHistoryView: View {
                             Text("Set \(setEntry.setNumber):")
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(Theme.textSecondary)
-                            Text("\(WeightFormat.string(setEntry.weight)) kg x \(setEntry.reps) tekrar")
+                            Text(L("\(WeightFormat.string(setEntry.weight)) kg x \(setEntry.reps) tekrar", "\(WeightFormat.string(setEntry.weight)) kg x \(setEntry.reps) reps"))
                                 .font(.body.weight(.semibold).monospacedDigit())
                                 .foregroundStyle(Theme.textPrimary)
                             Spacer(minLength: 0)
@@ -91,17 +112,26 @@ struct ExerciseHistoryView: View {
                 } label: {
                     Image(systemName: "pencil")
                 }
-                .accessibilityLabel("Yeniden adlandır")
+                .accessibilityLabel(L("Yeniden adlandır", "Rename"))
             }
         }
-        .alert("Hareketi Yeniden Adlandır", isPresented: $isRenaming) {
-            TextField("Hareket adı", text: $renameText)
-            Button("Vazgeç", role: .cancel) {}
-            Button("Kaydet") {
+        .sheet(isPresented: $isEditingGroups) {
+            MuscleGroupSelectionView(
+                exerciseName: definition.name,
+                initiallySelected: definition.muscleGroups
+            ) { groups in
+                MuscleOperations.setGroups(groups, for: definition, in: modelContext)
+            }
+            .presentationBackground(Theme.background)
+        }
+        .alert(L("Hareketi Yeniden Adlandır", "Rename Exercise"), isPresented: $isRenaming) {
+            TextField(L("Hareket adı", "Exercise name"), text: $renameText)
+            Button(L("Vazgeç", "Cancel"), role: .cancel) {}
+            Button(L("Kaydet", "Save")) {
                 definition = LibraryOperations.rename(definition, to: renameText, in: modelContext)
             }
         } message: {
-            Text("Tüm geçmiş kayıtlar yeni adla güncellenir. Aynı adda başka bir hareket varsa ikisi birleştirilir.")
+            Text(L("Tüm geçmiş kayıtlar yeni adla güncellenir. Aynı adda başka bir hareket varsa ikisi birleştirilir.", "All past entries are updated with the new name. If another exercise has the same name, the two are merged."))
         }
     }
 
@@ -109,15 +139,15 @@ struct ExerciseHistoryView: View {
 
     private var summaryGrid: some View {
         HStack(spacing: 0) {
-            statTile(title: "Seans", value: "\(sessions.count)")
+            statTile(title: L("Seans", "Sessions"), value: "\(sessions.count)")
             Divider().overlay(Theme.border)
             statTile(
-                title: "En ağır set",
+                title: L("En ağır set", "Heaviest set"),
                 value: definition.bestSet.map { "\(WeightFormat.string($0.weight))×\($0.reps)" } ?? "–"
             )
             Divider().overlay(Theme.border)
             statTile(
-                title: "Tahmini 1RM",
+                title: L("Tahmini 1RM", "Estimated 1RM"),
                 value: definition.bestEstimatedOneRepMax.map { "\(WeightFormat.string(($0 * 2).rounded() / 2)) kg" } ?? "–"
             )
         }

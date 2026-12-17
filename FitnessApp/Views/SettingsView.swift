@@ -1,8 +1,14 @@
 import SwiftUI
+import SwiftData
 
 /// Tema ayarları: açık / koyu / sistem ve vurgu rengi.
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+
+    @AppStorage(RegionReminders.enabledKey) private var remindersEnabled = false
+    @AppStorage(RegionReminders.thresholdKey) private var reminderThreshold: Int = RegionReminders.defaultThreshold
+    @State private var permissionDenied = false
 
     private var settings: ThemeSettings { ThemeSettings.shared }
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 4)
@@ -19,7 +25,29 @@ struct SettingsView: View {
             List {
                 Section {
                     Picker(
-                        "Görünüm",
+                        L("Dil", "Language"),
+                        selection: Binding(
+                            get: { settings.language },
+                            set: { newValue in
+                                settings.setLanguage(newValue)
+                                RegionReminders.reschedule(in: modelContext)
+                            }
+                        )
+                    ) {
+                        ForEach(AppLanguage.allCases) { language in
+                            Text(language.title).tag(language)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .padding(.vertical, 4)
+                } header: {
+                    Text(L("Dil", "Language")).textCase(nil)
+                }
+                .listRowBackground(Theme.card)
+
+                Section {
+                    Picker(
+                        L("Görünüm", "Appearance"),
                         selection: Binding(
                             get: { settings.appearance },
                             set: { settings.setAppearance($0) }
@@ -32,9 +60,9 @@ struct SettingsView: View {
                     .pickerStyle(.segmented)
                     .padding(.vertical, 4)
                 } header: {
-                    Text("Görünüm").textCase(nil)
+                    Text(L("Görünüm", "Appearance")).textCase(nil)
                 } footer: {
-                    Text("Sistem seçilirse iPhone'unun açık/koyu ayarını takip eder.")
+                    Text(L("Sistem seçilirse iPhone'unun açık/koyu ayarını takip eder.", "System follows your iPhone's light/dark setting."))
                 }
                 .listRowBackground(Theme.card)
 
@@ -55,20 +83,43 @@ struct SettingsView: View {
                     }
                     .padding(.vertical, 8)
                 } header: {
-                    Text("Vurgu Rengi").textCase(nil)
+                    Text(L("Vurgu Rengi", "Accent Color")).textCase(nil)
                 }
                 .listRowBackground(Theme.card)
 
                 Section {
                     preview
                 } header: {
-                    Text("Önizleme").textCase(nil)
+                    Text(L("Önizleme", "Preview")).textCase(nil)
+                }
+                .listRowBackground(Theme.card)
+
+                Section {
+                    Toggle(L("Bölge hatırlatmaları", "Muscle reminders"), isOn: $remindersEnabled)
+                        .tint(Theme.accent)
+                    Stepper(value: $reminderThreshold, in: 2...30) {
+                        HStack {
+                            Text(L("Hatırlatma eşiği", "Reminder threshold"))
+                            Spacer()
+                            Text(L("\(reminderThreshold) gün", "\(reminderThreshold) days"))
+                                .foregroundStyle(Theme.textSecondary)
+                        }
+                    }
+                } header: {
+                    Text(L("Hatırlatmalar", "Reminders")).textCase(nil)
+                } footer: {
+                    if permissionDenied {
+                        Text(L("Bildirim izni verilmedi. iPhone Ayarlar → Logger Room → Bildirimler'den açabilirsin.", "Notifications are off. Turn them on in iPhone Settings → Logger Room → Notifications."))
+                            .foregroundStyle(.red)
+                    } else {
+                        Text(L("Bir bölgeyi eşik kadar gündür çalışmadığında akşam 18:00'de bildirim gelir. Eşik, Bölgeler ekranındaki vurgulamayı da belirler.", "If you haven't trained a muscle for the threshold number of days, you get a notification at 6 PM. The threshold also sets the highlight in Muscles."))
+                    }
                 }
                 .listRowBackground(Theme.card)
 
                 Section {
                     HStack {
-                        Text("Sürüm")
+                        Text(L("Sürüm", "Version"))
                             .foregroundStyle(Theme.textPrimary)
                         Spacer()
                         Text(appVersion)
@@ -80,11 +131,29 @@ struct SettingsView: View {
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .background(Theme.background)
-            .navigationTitle("Ayarlar")
+            .onChange(of: remindersEnabled) { _, enabled in
+                if enabled {
+                    Task {
+                        let granted = await RegionReminders.requestAuthorization()
+                        permissionDenied = !granted
+                        if granted {
+                            RegionReminders.reschedule(in: modelContext)
+                        } else {
+                            remindersEnabled = false
+                        }
+                    }
+                } else {
+                    RegionReminders.cancel()
+                }
+            }
+            .onChange(of: reminderThreshold) { _, _ in
+                RegionReminders.reschedule(in: modelContext)
+            }
+            .navigationTitle(L("Ayarlar", "Settings"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Bitti") { dismiss() }
+                    Button(L("Bitti", "Done")) { dismiss() }
                         .fontWeight(.semibold)
                 }
             }
@@ -128,14 +197,14 @@ struct SettingsView: View {
                 Text("Set 1:")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(Theme.textSecondary)
-                Text("80 kg x 8 tekrar")
+                Text(L("80 kg x 8 tekrar", "80 kg x 8 reps"))
                     .font(.body.weight(.semibold))
                     .foregroundStyle(Theme.textPrimary)
             }
-            Label("Set Ekle", systemImage: "plus.circle.fill")
+            Label(L("Set Ekle", "Add Set"), systemImage: "plus.circle.fill")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Theme.accent)
-            Text("+ Antrenman Ekle")
+            Text(L("+ Antrenman Ekle", "+ Add Workout"))
                 .font(.headline)
                 .foregroundStyle(Theme.onAccent)
                 .frame(maxWidth: .infinity)
@@ -156,7 +225,7 @@ struct SettingsButton: View {
         } label: {
             Image(systemName: "gearshape")
         }
-        .accessibilityLabel("Ayarlar")
+        .accessibilityLabel(L("Ayarlar", "Settings"))
         .sheet(isPresented: $isPresented) {
             SettingsView()
                 .presentationBackground(Theme.background)

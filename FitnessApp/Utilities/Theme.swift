@@ -13,9 +13,9 @@ enum AppAppearance: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .system: return "Sistem"
-        case .dark: return "Koyu"
-        case .light: return "Açık"
+        case .system: return L("Sistem", "System")
+        case .dark: return L("Koyu", "Dark")
+        case .light: return L("Açık", "Light")
         }
     }
 
@@ -33,19 +33,22 @@ enum AppAppearance: String, CaseIterable, Identifiable {
 /// Seçilebilir vurgu rengi. Açık temada okunabilirlik için ayrı (daha koyu) bir ton kullanılır.
 struct AccentPreset: Identifiable, Equatable {
     let id: String
-    let name: String
+    let turkishName: String
+    let englishName: String
     let dark: UInt32
     let light: UInt32
 
+    var name: String { L(turkishName, englishName) }
+
     static let all: [AccentPreset] = [
-        AccentPreset(id: "lavender", name: "Lavanta", dark: 0x6049B0, light: 0x6049B0),
-        AccentPreset(id: "neon", name: "Neon yeşil", dark: 0xC8F560, light: 0x5B8A0C),
-        AccentPreset(id: "indigo", name: "İndigo", dark: 0x5B7CFA, light: 0x3D5BD9),
-        AccentPreset(id: "sage", name: "Adaçayı", dark: 0x8FB59A, light: 0x4E7A5B),
-        AccentPreset(id: "apricot", name: "Kayısı", dark: 0xEDA56A, light: 0xC06A26),
-        AccentPreset(id: "coral", name: "Mercan", dark: 0xE8806F, light: 0xC4503D),
-        AccentPreset(id: "teal", name: "Turkuaz", dark: 0x5FB3A8, light: 0x2B7D73),
-        AccentPreset(id: "bone", name: "Kemik", dark: 0xE6E1D6, light: 0x2E2E34)
+        AccentPreset(id: "lavender", turkishName: "Lavanta", englishName: "Lavender", dark: 0x6049B0, light: 0x6049B0),
+        AccentPreset(id: "neon", turkishName: "Neon yeşil", englishName: "Neon green", dark: 0xC8F560, light: 0x5B8A0C),
+        AccentPreset(id: "indigo", turkishName: "İndigo", englishName: "Indigo", dark: 0x5B7CFA, light: 0x3D5BD9),
+        AccentPreset(id: "sage", turkishName: "Adaçayı", englishName: "Sage", dark: 0x8FB59A, light: 0x4E7A5B),
+        AccentPreset(id: "apricot", turkishName: "Kayısı", englishName: "Apricot", dark: 0xEDA56A, light: 0xC06A26),
+        AccentPreset(id: "coral", turkishName: "Mercan", englishName: "Coral", dark: 0xE8806F, light: 0xC4503D),
+        AccentPreset(id: "teal", turkishName: "Turkuaz", englishName: "Teal", dark: 0x5FB3A8, light: 0x2B7D73),
+        AccentPreset(id: "bone", turkishName: "Kemik", englishName: "Bone", dark: 0xE6E1D6, light: 0x2E2E34)
     ]
 
     static let defaultID = "lavender"
@@ -83,14 +86,22 @@ final class ThemeSettings {
 
     private(set) var accentID: String
     private(set) var appearance: AppAppearance
+    private(set) var language: AppLanguage
 
     private static let accentKey = "theme.accent"
     private static let appearanceKey = "theme.appearance"
+    private static let languageKey = "app.language"
 
     private init() {
         let defaults = UserDefaults.standard
         accentID = defaults.string(forKey: Self.accentKey) ?? AccentPreset.defaultID
         appearance = AppAppearance(rawValue: defaults.string(forKey: Self.appearanceKey) ?? "") ?? .dark
+        language = AppLanguage(rawValue: defaults.string(forKey: Self.languageKey) ?? "") ?? .tr
+    }
+
+    func setLanguage(_ newValue: AppLanguage) {
+        language = newValue
+        UserDefaults.standard.set(newValue.rawValue, forKey: Self.languageKey)
     }
 
     var accentPreset: AccentPreset {
@@ -129,6 +140,11 @@ enum Theme {
     static let border = Color.dynamic(light: 0xE1E1E8, dark: 0x2A2A35)
     static let textPrimary = Color.dynamic(light: 0x111116, dark: 0xFFFFFF)
     static let textSecondary = Color.dynamic(light: 0x6A6A78, dark: 0x9C9CAB)
+
+    /// Takvimde henüz gelmemiş günler: zemine daha yakın, sönük.
+    static let futureDayFill = Color.dynamic(light: 0xECECF0, dark: 0x0C0C11)
+    static let futureDayBorder = Color.dynamic(light: 0xDCDCE3, dark: 0x1B1B23)
+    static let futureDayText = Color.dynamic(light: 0xA3A3AE, dark: 0x5A5A66)
 
     /// Kullanıcının seçtiği vurgu rengi.
     static var accent: Color { ThemeSettings.shared.accentPreset.color }

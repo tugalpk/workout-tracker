@@ -121,3 +121,23 @@ FitnessApp/
   8 vurgu rengi (varsayılan: Lavanta `#6049B0`). Seçim anında uygulanır ve hatırlanır.
 - Açık temada her vurgu renginin okunabilir, daha koyu bir tonu kullanılır.
 - Uygulama adı **Logger Room**, ikon `Design/logo.png` (siyah zemin, beyaz biceps).
+
+## Hedef Bölgeler (v1.4)
+
+- Kütüphanede olmayan bir hareketi ilk kez seçtiğinde (ya da bölgesi girilmemiş eski bir
+  hareketi seçtiğinde) "Bu hareket hangi bölgeyi çalıştırıyor?" sorulur. Hazır bölgeler:
+  Göğüs, Sırt, Omuz, Biceps, Triceps, Bacak, Karın, Ön kol; listede olmayan bölge eklenebilir.
+  Bir hareket birden fazla bölgeye bağlanabilir. Sonradan hareket geçmişi ekranından düzenlenir.
+- **My Workouts** üstündeki satır en uzun süredir çalışılmayan bölgeyi gösterir; dokununca
+  **Bölgeler** açılır: tüm bölgeler en uzun süredir çalışılmayandan en yeniye sıralı.
+  Bölgeye dokununca o bölgenin hareketleri de aynı şekilde sıralanır.
+- **Ayarlar → Hatırlatmalar:** Bir bölge eşik kadar gündür (varsayılan 7) çalışılmadıysa
+  akşam 18:00'de yerel bildirim gelir. Plan, uygulamadan her çıkışta güncellenir.
+
+## Dil ve takvim (v1.5)
+
+- **Ayarlar → Dil:** Türkçe / English. Değişiklik anında uygulanır; tarihler, sayılar
+  (82,5 / 82.5), hazır bölge ve renk adları, bildirim metni de seçili dile göre yazılır.
+  Metinler `L("Türkçe", "English")` ile yazılır (`Utilities/Localization.swift`).
+  Kullanıcının kendi girdiği hareket ve bölge adları çevrilmez.
+- Takvimde henüz gelmemiş günler daha koyu ve sönük gösterilir; seçilebilmeye devam eder.

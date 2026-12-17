@@ -11,7 +11,7 @@ struct JournalView: View {
         NavigationStack {
             WeekCalendarScaffold(
                 selectedDate: $selectedDate,
-                title: "Journal",
+                title: L("Günlük", "Journal"),
                 isMarked: { $0.hasJournal }
             ) { weekDays in
                 JournalDayEditor(
@@ -97,7 +97,7 @@ private struct JournalDayEditor: View {
                         .foregroundStyle(Theme.textSecondary)
                         .frame(width: 24)
                     NumericInputField(
-                        placeholder: "Girilmedi",
+                        placeholder: L("Girilmedi", "Not set"),
                         text: $weightText,
                         unit: "kg",
                         keyboard: .decimalPad,
@@ -108,21 +108,21 @@ private struct JournalDayEditor: View {
                 .padding(.vertical, 2)
 
                 if case .invalid = weightInput {
-                    Text("Geçerli bir kilo gir (20–400 kg).")
+                    Text(L("Geçerli bir kilo gir (20–400 kg).", "Enter a valid weight (20–400 kg)."))
                         .font(.caption)
                         .foregroundStyle(.red)
                 } else if let previousWeight {
                     previousWeightRow(previousWeight)
                 }
             } header: {
-                Text("Vücut Ağırlığı").textCase(nil)
+                Text(L("Vücut Ağırlığı", "Body Weight")).textCase(nil)
             }
             .listRowBackground(Theme.card)
 
             Section {
                 ZStack(alignment: .topLeading) {
                     if noteText.isEmpty {
-                        Text("Bugün nasıl hissettin? Antrenman, beslenme, uyku… aklına ne gelirse.")
+                        Text(L("Bugün nasıl hissettin? Antrenman, beslenme, uyku… aklına ne gelirse.", "How did you feel today? Training, food, sleep… anything on your mind."))
                             .font(.body)
                             .foregroundStyle(Theme.textSecondary.opacity(0.7))
                             .padding(.top, 8)
@@ -137,9 +137,9 @@ private struct JournalDayEditor: View {
                         .focused($focusedField, equals: .journalNote)
                 }
             } header: {
-                Text("Günlük Not").textCase(nil)
+                Text(L("Günlük Not", "Journal Note")).textCase(nil)
             } footer: {
-                Text("Not ve kilo otomatik kaydedilir; ikisi de isteğe bağlı, birini girmeden diğerini kaydedebilirsin.")
+                Text(L("Not ve kilo otomatik kaydedilir; ikisi de isteğe bağlı, birini girmeden diğerini kaydedebilirsin.", "Notes and weight save automatically. Both are optional; you can save one without the other."))
             }
             .listRowBackground(Theme.card)
 
@@ -147,7 +147,7 @@ private struct JournalDayEditor: View {
                 Section {
                     trendChart
                 } header: {
-                    Text("Kilo Trendi · Son 90 gün").textCase(nil)
+                    Text(L("Kilo Trendi · Son 90 gün", "Weight Trend · Last 90 days")).textCase(nil)
                 }
                 .listRowBackground(Theme.card)
             }
@@ -159,7 +159,7 @@ private struct JournalDayEditor: View {
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
-                Button("Bitti") { focusedField = nil }
+                Button(L("Bitti", "Done")) { focusedField = nil }
                     .fontWeight(.semibold)
             }
         }
@@ -177,12 +177,12 @@ private struct JournalDayEditor: View {
         HStack(spacing: 14) {
             if day.hasWorkout {
                 Label(
-                    day.title.isEmpty ? "\(day.exercises.count) hareket" : "\(day.title) · \(day.exercises.count) hareket",
+                    day.title.isEmpty ? L("\(day.exercises.count) hareket", "\(day.exercises.count) exercises") : L("\(day.title) · \(day.exercises.count) hareket", "\(day.title) · \(day.exercises.count) exercises"),
                     systemImage: "dumbbell"
                 )
             }
             if day.hasPhotos {
-                Label("\(day.photos.count) fotoğraf", systemImage: "camera")
+                Label(L("\(day.photos.count) fotoğraf", "\(day.photos.count) photos"), systemImage: "camera")
             }
             Spacer(minLength: 0)
         }
@@ -193,7 +193,10 @@ private struct JournalDayEditor: View {
 
     private func previousWeightRow(_ previous: (date: Date, weight: Double)) -> some View {
         HStack(spacing: 6) {
-            Text("Önceki: \(WeightFormat.string(previous.weight)) kg · \(previous.date.formatted(.dateTime.day().month(.abbreviated)))")
+            Text(L(
+                "Önceki: \(WeightFormat.string(previous.weight)) kg · \(DateHelpers.shortDate(previous.date))",
+                "Previous: \(WeightFormat.string(previous.weight)) kg · \(DateHelpers.shortDate(previous.date))"
+            ))
             if case .valid(let current) = weightInput {
                 let delta = current - previous.weight
                 Text(deltaText(delta))
@@ -206,7 +209,7 @@ private struct JournalDayEditor: View {
 
     private func deltaText(_ delta: Double) -> String {
         let rounded = (delta * 10).rounded() / 10
-        if rounded == 0 { return "· değişim yok" }
+        if rounded == 0 { return L("· değişim yok", "· no change") }
         let sign = rounded > 0 ? "+" : "−"
         return "· \(sign)\(WeightFormat.string(abs(rounded))) kg"
     }

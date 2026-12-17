@@ -28,6 +28,7 @@ struct WeekCalendarView: View {
                             dayNumber: DateHelpers.dayNumber(day),
                             isSelected: DateHelpers.isSameDay(day, selectedDate),
                             isToday: DateHelpers.isToday(day),
+                            isFuture: DateHelpers.isFuture(day),
                             hasWorkout: markedDays.contains(DateHelpers.startOfDay(day))
                         )
                     }
@@ -54,7 +55,7 @@ struct WeekCalendarView: View {
 
     private var header: some View {
         HStack {
-            arrowButton(systemName: "chevron.left", label: "Önceki hafta") { shiftWeek(by: -1) }
+            arrowButton(systemName: "chevron.left", label: L("Önceki hafta", "Previous week")) { shiftWeek(by: -1) }
 
             Spacer()
 
@@ -70,7 +71,7 @@ struct WeekCalendarView: View {
 
             Spacer()
 
-            arrowButton(systemName: "chevron.right", label: "Sonraki hafta") { shiftWeek(by: 1) }
+            arrowButton(systemName: "chevron.right", label: L("Sonraki hafta", "Next week")) { shiftWeek(by: 1) }
         }
     }
 
@@ -95,8 +96,8 @@ struct WeekCalendarView: View {
     }
 
     private func accessibilityText(for day: Date) -> String {
-        let base = day.formatted(.dateTime.weekday(.wide).day().month(.wide))
-        return markedDays.contains(DateHelpers.startOfDay(day)) ? "\(base), antrenman var" : base
+        let base = DateHelpers.longDayTitle(day)
+        return markedDays.contains(DateHelpers.startOfDay(day)) ? L("\(base), antrenman var", "\(base), has workout") : base
     }
 }
 
@@ -106,6 +107,8 @@ struct DayCircleView: View {
     let dayNumber: Int
     let isSelected: Bool
     let isToday: Bool
+    /// Henüz gelmemiş gün: daha koyu ve sönük çizilir, ama seçilebilir.
+    let isFuture: Bool
     let hasWorkout: Bool
 
     var body: some View {
@@ -121,7 +124,9 @@ struct DayCircleView: View {
 
             Text("\(dayNumber)")
                 .font(.caption2.weight(.medium).monospacedDigit())
-                .foregroundStyle(isSelected ? Theme.textPrimary : Theme.textSecondary)
+                .foregroundStyle(
+                    isSelected ? Theme.textPrimary : (isFuture ? Theme.futureDayText : Theme.textSecondary)
+                )
 
             Circle()
                 .fill(hasWorkout ? Theme.accent : Color.clear)
@@ -132,20 +137,23 @@ struct DayCircleView: View {
 
     private var fillColor: Color {
         if isSelected { return Theme.textPrimary }
-        if hasWorkout { return Theme.accent.opacity(0.16) }
+        if hasWorkout { return Theme.accent.opacity(isFuture ? 0.10 : 0.16) }
+        if isFuture { return Theme.futureDayFill }
         return Theme.card
     }
 
     private var strokeColor: Color {
         if isSelected { return Theme.textPrimary }
         if isToday { return Theme.accent }
-        if hasWorkout { return Theme.accent.opacity(0.45) }
+        if hasWorkout { return Theme.accent.opacity(isFuture ? 0.30 : 0.45) }
+        if isFuture { return Theme.futureDayBorder }
         return Theme.border
     }
 
     private var textColor: Color {
         if isSelected { return Theme.background }
         if hasWorkout { return Theme.accent }
+        if isFuture { return Theme.futureDayText }
         return Theme.textPrimary
     }
 }

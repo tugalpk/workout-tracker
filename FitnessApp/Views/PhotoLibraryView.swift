@@ -12,7 +12,7 @@ struct PhotoLibraryView: View {
         NavigationStack {
             WeekCalendarScaffold(
                 selectedDate: $selectedDate,
-                title: "Photo Library",
+                title: L("Fotoğraflar", "Photo Library"),
                 isMarked: { $0.hasPhotos }
             ) { weekDays in
                 PhotoLibraryContent(
@@ -63,7 +63,7 @@ private struct PhotoLibraryContent: View {
 
                 if !daysWithPhotos.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("Tüm Fotoğraflar")
+                        Text(L("Tüm Fotoğraflar", "All Photos"))
                             .font(.title3.weight(.bold))
                             .foregroundStyle(Theme.textPrimary)
                         PhotoDateGrid(
@@ -87,7 +87,7 @@ private struct PhotoLibraryContent: View {
                 Button {
                     isShowingCompare = true
                 } label: {
-                    Label("Karşılaştır", systemImage: "rectangle.split.2x1")
+                    Label(L("Karşılaştır", "Compare"), systemImage: "rectangle.split.2x1")
                 }
                 .disabled(totalPhotoCount < 2)
             }
@@ -110,13 +110,13 @@ private struct PhotoLibraryContent: View {
                 .presentationBackground(Theme.background)
         }
         .alert(
-            "Fotoğraf eklenemedi",
+            L("Fotoğraf eklenemedi", "Couldn't add photo"),
             isPresented: Binding(
                 get: { importError != nil },
                 set: { if !$0 { importError = nil } }
             )
         ) {
-            Button("Tamam", role: .cancel) {}
+            Button(L("Tamam", "OK"), role: .cancel) {}
         } message: {
             Text(importError ?? "")
         }
@@ -150,7 +150,7 @@ private struct PhotoLibraryContent: View {
                     maxSelectionCount: 10,
                     matching: .images
                 ) {
-                    actionLabel("Galeriden", systemImage: "photo.on.rectangle")
+                    actionLabel(L("Galeriden", "From Library"), systemImage: "photo.on.rectangle")
                 }
                 .buttonStyle(.plain)
 
@@ -158,7 +158,7 @@ private struct PhotoLibraryContent: View {
                     Button {
                         isShowingCamera = true
                     } label: {
-                        actionLabel("Kamera", systemImage: "camera")
+                        actionLabel(L("Kamera", "Camera"), systemImage: "camera")
                     }
                     .buttonStyle(.plain)
                 }
@@ -173,7 +173,7 @@ private struct PhotoLibraryContent: View {
                     }
                 }
             } else {
-                Text("Bu güne fotoğraf eklenmemiş.")
+                Text(L("Bu güne fotoğraf eklenmemiş.", "No photos for this day."))
                     .font(.subheadline)
                     .foregroundStyle(Theme.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .center)
@@ -240,7 +240,7 @@ private struct PhotoLibraryContent: View {
         pickerItems = []
         isImporting = false
         if failures > 0 {
-            importError = "\(failures) fotoğraf okunamadı."
+            importError = L("\(failures) fotoğraf okunamadı.", "\(failures) photo(s) couldn't be read.")
         }
     }
 
@@ -259,7 +259,7 @@ private struct PhotoLibraryContent: View {
                     in: modelContext
                 )
             } else {
-                importError = "Fotoğraf işlenemedi."
+                importError = L("Fotoğraf işlenemedi.", "Couldn't process the photo.")
             }
             isImporting = false
         }

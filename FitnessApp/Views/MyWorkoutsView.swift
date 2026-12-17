@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// "My Workouts" sekmesi: takvim şeridi + seçili günün içeriği.
+/// "Antrenmanlarım" sekmesi: takvim şeridi + seçili günün içeriği.
 /// Seçili gün `MainTabView`'da tutulur ve üç sekme arasında paylaşılır.
 struct MyWorkoutsView: View {
     @Binding var selectedDate: Date
@@ -21,6 +21,7 @@ enum WorkoutSheet: Identifiable {
     case newSet(ExerciseEntry)
     case editSet(SetEntry)
     case history(ExerciseDefinition)
+    case regions
 
     var id: String {
         switch self {
@@ -30,6 +31,7 @@ enum WorkoutSheet: Identifiable {
         case .newSet(let exercise): return "newSet-\(exercise.id.uuidString)"
         case .editSet(let setEntry): return "editSet-\(setEntry.id.uuidString)"
         case .history(let definition): return "history-\(definition.id.uuidString)"
+        case .regions: return "regions"
         }
     }
 }
@@ -40,6 +42,8 @@ enum WorkoutSheet: Identifiable {
 private struct WeekWorkoutsScreen: View {
     @Binding var selectedDate: Date
     @Query private var weekWorkouts: [WorkoutDay]
+    @Query private var muscleGroups: [MuscleGroup]
+    @AppStorage(RegionReminders.thresholdKey) private var reminderThreshold: Int = RegionReminders.defaultThreshold
     @State private var activeSheet: WorkoutSheet?
     private let weekStart: Date
 
@@ -71,6 +75,15 @@ private struct WeekWorkoutsScreen: View {
             .padding(.horizontal, 12)
             .padding(.bottom, 12)
 
+            RegionStrip(
+                statuses: MuscleOperations.statuses(for: muscleGroups),
+                threshold: reminderThreshold
+            ) {
+                activeSheet = .regions
+            }
+            .padding(.horizontal, 12)
+            .padding(.bottom, 10)
+
             Rectangle()
                 .fill(Theme.border)
                 .frame(height: 1)
@@ -88,12 +101,12 @@ private struct WeekWorkoutsScreen: View {
             }
         }
         .background(Theme.background.ignoresSafeArea())
-        .navigationTitle("My Workouts")
+        .navigationTitle(L("Antrenmanlarım", "My Workouts"))
         .navigationBarTitleDisplayMode(.inline)
         .darkNavigationBar()
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Button("Bugün") {
+                Button(L("Bugün", "Today")) {
                     withAnimation(.snappy) {
                         selectedDate = DateHelpers.startOfDay(.now)
                     }
@@ -114,7 +127,7 @@ private struct WeekWorkoutsScreen: View {
                     Image(systemName: "plus")
                         .fontWeight(.semibold)
                 }
-                .accessibilityLabel(selectedWorkout == nil ? "Antrenman ekle" : "Hareket ekle")
+                .accessibilityLabel(selectedWorkout == nil ? L("Antrenman ekle", "Add workout") : L("Hareket ekle", "Add exercise"))
             }
         }
         .sheet(item: $activeSheet) { sheet in
@@ -141,6 +154,8 @@ private struct WeekWorkoutsScreen: View {
                 .presentationDetents([.medium, .large])
         case .history(let definition):
             HistorySheet(definition: definition)
+        case .regions:
+            RegionsSheet()
         }
     }
 }
@@ -155,7 +170,23 @@ private struct HistorySheet: View {
             ExerciseHistoryView(definition: definition)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Kapat") { dismiss() }
+                        Button(L("Kapat", "Close")) { dismiss() }
+                    }
+                }
+        }
+    }
+}
+
+/// Bölgeler ekranını kendi gezinme yığınında, "Kapat" butonuyla gösterir.
+private struct RegionsSheet: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            RegionsOverviewView()
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(L("Kapat", "Close")) { dismiss() }
                     }
                 }
         }

@@ -61,7 +61,7 @@ struct WeekCalendarScaffold<Content: View>: View {
         .darkNavigationBar()
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Button("Bugün") {
+                Button(L("Bugün", "Today")) {
                     withAnimation(.snappy) {
                         selectedDate = DateHelpers.startOfDay(.now)
                     }

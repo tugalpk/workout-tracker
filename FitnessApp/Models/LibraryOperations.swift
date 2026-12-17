@@ -104,7 +104,7 @@ enum LibraryOperations {
         let sets = entry.sortedSets
             .map { "\(WeightFormat.string($0.weight))×\($0.reps)" }
             .joined(separator: ", ")
-        let dateText = entry.workoutDay?.date.formatted(.dateTime.day().month(.abbreviated)) ?? ""
+        let dateText = entry.workoutDay.map { DateHelpers.shortDate($0.date) } ?? ""
         if sets.isEmpty { return dateText }
         return dateText.isEmpty ? sets : "\(dateText) · \(sets)"
     }

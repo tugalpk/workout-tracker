@@ -13,6 +13,7 @@ enum AppTab: Hashable {
 /// değiştirdiğinde aynı günün antrenmanını, notunu ve fotoğraflarını görürsün.
 struct MainTabView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     @State private var selectedTab: AppTab = .workouts
     @State private var selectedDate: Date = DateHelpers.startOfDay(.now)
 
@@ -20,26 +21,34 @@ struct MainTabView: View {
         TabView(selection: $selectedTab) {
             PhotoLibraryView(selectedDate: $selectedDate)
                 .darkTabBar()
-                .tabItem { Label("Photo Library", systemImage: "camera") }
+                .tabItem { Label(L("Fotoğraflar", "Photo Library"), systemImage: "camera") }
                 .tag(AppTab.photos)
 
             MyWorkoutsView(selectedDate: $selectedDate)
                 .darkTabBar()
-                .tabItem { Label("My Workouts", systemImage: "dumbbell") }
+                .tabItem { Label(L("Antrenmanlarım", "My Workouts"), systemImage: "dumbbell") }
                 .tag(AppTab.workouts)
 
             JournalView(selectedDate: $selectedDate)
                 .darkTabBar()
-                .tabItem { Label("Journal", systemImage: "book") }
+                .tabItem { Label(L("Günlük", "Journal"), systemImage: "book") }
                 .tag(AppTab.journal)
         }
         .tint(Theme.accent)
+        .environment(\.locale, ThemeSettings.shared.language.locale)
         .onAppear {
             ThemeSettings.shared.applyAppearance()
         }
         .task {
             // Önceki sürümde girilen hareketleri kütüphaneye bağlar (tek seferlik geçiş).
             LibraryOperations.linkOrphanEntries(in: modelContext)
+            MuscleOperations.seedBuiltInsIfNeeded(in: modelContext)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            // Uygulamadan çıkarken bölge hatırlatmasını güncel verilere göre yeniden planla.
+            if phase == .background {
+                RegionReminders.reschedule(in: modelContext)
+            }
         }
     }
 }

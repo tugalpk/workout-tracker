@@ -7,12 +7,12 @@ struct EmptyDayView: View {
 
     var body: some View {
         ContentUnavailableView {
-            Label("Antrenman Yok", systemImage: "figure.strengthtraining.traditional")
+            Label(L("Antrenman Yok", "No Workout"), systemImage: "figure.strengthtraining.traditional")
         } description: {
-            Text("\(DateHelpers.longDayTitle(date)) için kayıtlı bir antrenman bulunmuyor.")
+            Text(L("\(DateHelpers.longDayTitle(date)) için kayıtlı bir antrenman bulunmuyor.", "No workout logged for \(DateHelpers.longDayTitle(date))."))
         } actions: {
             Button(action: onAdd) {
-                Text("+ Antrenman Ekle")
+                Text(L("+ Antrenman Ekle", "+ Add Workout"))
                     .font(.headline)
                     .foregroundStyle(Theme.onAccent)
                     .padding(.horizontal, 28)

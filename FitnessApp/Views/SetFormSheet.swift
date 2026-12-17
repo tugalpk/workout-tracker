@@ -47,14 +47,14 @@ struct SetFormSheet: View {
         case .add(let exercise):
             return "\(exercise.name) · Set \(exercise.sets.count + 1)"
         case .edit(let setEntry):
-            return "\(setEntry.exercise?.name ?? "Hareket") · Set \(setEntry.setNumber)"
+            return "\(setEntry.exercise?.name ?? L("Hareket", "Exercise")) · Set \(setEntry.setNumber)"
         }
     }
 
     private var titleText: String {
         switch mode {
-        case .add: return "Yeni Set"
-        case .edit: return "Seti Düzenle"
+        case .add: return L("Yeni Set", "New Set")
+        case .edit: return L("Seti Düzenle", "Edit Set")
         }
     }
 
@@ -63,7 +63,7 @@ struct SetFormSheet: View {
             Form {
                 Section {
                     adjustRow(
-                        title: "Ağırlık",
+                        title: L("Ağırlık", "Weight"),
                         text: $weightText,
                         unit: "kg",
                         keyboard: .decimalPad,
@@ -72,9 +72,9 @@ struct SetFormSheet: View {
                         onPlus: { adjustWeight(by: weightStep) }
                     )
                     adjustRow(
-                        title: "Tekrar",
+                        title: L("Tekrar", "Reps"),
                         text: $repsText,
-                        unit: "tekrar",
+                        unit: L("tekrar", "reps"),
                         keyboard: .numberPad,
                         field: .setReps,
                         onMinus: { adjustReps(by: -1) },
@@ -83,7 +83,7 @@ struct SetFormSheet: View {
                 } header: {
                     Text(headerText).textCase(nil)
                 } footer: {
-                    Text("Ağırlığı boş bırakırsan 0 kg (vücut ağırlığı) olarak kaydedilir.")
+                    Text(L("Ağırlığı boş bırakırsan 0 kg (vücut ağırlığı) olarak kaydedilir.", "Leave weight empty to log 0 kg (bodyweight)."))
                 }
                 .listRowBackground(Theme.card)
             }
@@ -93,16 +93,16 @@ struct SetFormSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Vazgeç") { dismiss() }
+                    Button(L("Vazgeç", "Cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Kaydet") { save() }
+                    Button(L("Kaydet", "Save")) { save() }
                         .fontWeight(.semibold)
                         .disabled(!canSave)
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
-                    Button("Bitti") { focusedField = nil }
+                    Button(L("Bitti", "Done")) { focusedField = nil }
                         .fontWeight(.semibold)
                 }
             }

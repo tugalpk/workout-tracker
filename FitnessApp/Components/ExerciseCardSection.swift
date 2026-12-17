@@ -25,10 +25,10 @@ struct ExerciseCardSection: View {
                 .onTapGesture(perform: onShowHistory)
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                     Button(role: .destructive, action: onDelete) {
-                        Label("Hareketi Sil", systemImage: "trash")
+                        Label(L("Hareketi Sil", "Delete Exercise"), systemImage: "trash")
                     }
                     Button(action: onEdit) {
-                        Label("Düzenle", systemImage: "pencil")
+                        Label(L("Düzenle", "Edit"), systemImage: "pencil")
                     }
                     .tint(Color(hex: 0x4A4A5A))
                 }
@@ -41,19 +41,19 @@ struct ExerciseCardSection: View {
                         Button(role: .destructive) {
                             onDeleteSet(setEntry)
                         } label: {
-                            Label("Sil", systemImage: "trash")
+                            Label(L("Sil", "Delete"), systemImage: "trash")
                         }
                         Button {
                             onEditSet(setEntry)
                         } label: {
-                            Label("Düzenle", systemImage: "pencil")
+                            Label(L("Düzenle", "Edit"), systemImage: "pencil")
                         }
                         .tint(Color(hex: 0x4A4A5A))
                     }
             }
 
             Button(action: onAddSet) {
-                Label("Set Ekle", systemImage: "plus.circle.fill")
+                Label(L("Set Ekle", "Add Set"), systemImage: "plus.circle.fill")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Theme.accent)
             }
@@ -72,7 +72,7 @@ struct ExerciseCardSection: View {
                     .font(.caption)
                     .foregroundStyle(Theme.textSecondary)
                 if let previousSession {
-                    Label("Önceki: \(LibraryOperations.summary(of: previousSession))", systemImage: "clock.arrow.circlepath")
+                    Label(L("Önceki: \(LibraryOperations.summary(of: previousSession))", "Previous: \(LibraryOperations.summary(of: previousSession))"), systemImage: "clock.arrow.circlepath")
                         .font(.caption)
                         .foregroundStyle(Theme.textSecondary)
                         .lineLimit(1)
@@ -83,17 +83,17 @@ struct ExerciseCardSection: View {
 
             Menu {
                 Button(action: onEdit) {
-                    Label("Hareketi Değiştir", systemImage: "arrow.triangle.2.circlepath")
+                    Label(L("Hareketi Değiştir", "Change Exercise"), systemImage: "arrow.triangle.2.circlepath")
                 }
                 Button(action: onAddSet) {
-                    Label("Set Ekle", systemImage: "plus")
+                    Label(L("Set Ekle", "Add Set"), systemImage: "plus")
                 }
                 Button(action: onShowHistory) {
-                    Label("Geçmişi Gör", systemImage: "clock.arrow.circlepath")
+                    Label(L("Geçmişi Gör", "View History"), systemImage: "clock.arrow.circlepath")
                 }
                 Divider()
                 Button(role: .destructive, action: onDelete) {
-                    Label("Hareketi Sil", systemImage: "trash")
+                    Label(L("Hareketi Sil", "Delete Exercise"), systemImage: "trash")
                 }
             } label: {
                 Image(systemName: "ellipsis")
@@ -109,9 +109,9 @@ struct ExerciseCardSection: View {
 
     private var subtitle: String {
         let count = exercise.sets.count
-        guard count > 0 else { return "Henüz set yok" }
+        guard count > 0 else { return L("Henüz set yok", "No sets yet") }
         let done = exercise.sets.filter(\.isCompleted).count
-        return "\(count) set · \(done) tamamlandı"
+        return L("\(count) set · \(done) tamamlandı", "\(count) sets · \(done) done")
     }
 }
 
@@ -131,13 +131,13 @@ struct SetRowView: View {
                     .foregroundStyle(setEntry.isCompleted ? Theme.accent : Theme.textSecondary)
             }
             .buttonStyle(.borderless)
-            .accessibilityLabel(setEntry.isCompleted ? "Tamamlandı" : "Tamamlanmadı")
+            .accessibilityLabel(setEntry.isCompleted ? L("Tamamlandı", "Completed") : L("Tamamlanmadı", "Not completed"))
 
             Text("Set \(setEntry.setNumber):")
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(Theme.textSecondary)
 
-            Text("\(WeightFormat.string(setEntry.weight)) kg x \(setEntry.reps) tekrar")
+            Text(L("\(WeightFormat.string(setEntry.weight)) kg x \(setEntry.reps) tekrar", "\(WeightFormat.string(setEntry.weight)) kg x \(setEntry.reps) reps"))
                 .font(.body.weight(.semibold).monospacedDigit())
                 .foregroundStyle(setEntry.isCompleted ? Theme.textSecondary : Theme.textPrimary)
 

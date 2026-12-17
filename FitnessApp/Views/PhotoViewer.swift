@@ -39,17 +39,17 @@ struct PhotoViewer: View {
                 Spacer()
             }
         }
-        .confirmationDialog("Fotoğraf silinsin mi?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
-            Button("Fotoğrafı Sil", role: .destructive) { deleteCurrent() }
+        .confirmationDialog(L("Fotoğraf silinsin mi?", "Delete photo?"), isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+            Button(L("Fotoğrafı Sil", "Delete Photo"), role: .destructive) { deleteCurrent() }
         } message: {
-            Text("Bu işlem geri alınamaz. Galerindeki orijinal fotoğraf etkilenmez.")
+            Text(L("Bu işlem geri alınamaz. Galerindeki orijinal fotoğraf etkilenmez.", "This can't be undone. The original in your photo library isn't affected."))
         }
     }
 
     private var topBar: some View {
         HStack {
             circleButton(systemName: "xmark") { dismiss() }
-                .accessibilityLabel("Kapat")
+                .accessibilityLabel(L("Kapat", "Close"))
 
             Spacer()
 
@@ -65,7 +65,7 @@ struct PhotoViewer: View {
             Spacer()
 
             circleButton(systemName: "trash") { isConfirmingDelete = true }
-                .accessibilityLabel("Sil")
+                .accessibilityLabel(L("Sil", "Delete"))
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)

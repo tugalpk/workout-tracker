@@ -2,11 +2,19 @@ import Foundation
 import SwiftData
 
 /// Takvim şeridi ve filtreleme için tarih yardımcıları.
-/// Hafta her zaman Pazartesi başlar (M T W T F S S), cihaz bölgesinden bağımsız.
+/// Hafta her zaman Pazartesi başlar, cihaz bölgesinden bağımsız.
+/// Tarih metinleri uygulamada seçili dile (Türkçe / İngilizce) göre yazılır.
 enum DateHelpers {
 
     /// Haftanın günleri için kısa etiketler (Pazartesi → Pazar).
-    static let weekdaySymbols = ["M", "T", "W", "T", "F", "S", "S"]
+    static var weekdaySymbols: [String] {
+        ThemeSettings.shared.language == .en
+            ? ["M", "T", "W", "T", "F", "S", "S"]
+            : ["Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz"]
+    }
+
+    /// Uygulamada seçili dilin bölge ayarı.
+    static var locale: Locale { ThemeSettings.shared.language.locale }
 
     /// `Calendar.weekday` değerinde Pazartesi = 2.
     private static let mondayWeekday = 2
@@ -71,6 +79,26 @@ enum DateHelpers {
         isSameDay(date, .now)
     }
 
+    /// Bugünden geriye kaç gün önce (bugün = 0).
+    static func daysAgo(_ date: Date) -> Int {
+        calendar.dateComponents([.day], from: startOfDay(date), to: startOfDay(.now)).day ?? 0
+    }
+
+    /// "Bugün", "Dün", "5 gün önce" / "Today", "Yesterday", "5 days ago"
+    static func daysAgoText(_ date: Date) -> String {
+        switch daysAgo(date) {
+        case ..<0: return L("İleri tarih", "Upcoming")
+        case 0: return L("Bugün", "Today")
+        case 1: return L("Dün", "Yesterday")
+        case let days: return L("\(days) gün önce", "\(days) days ago")
+        }
+    }
+
+    /// Gün sonrası mı? (bugünden ileri bir gün)
+    static func isFuture(_ date: Date) -> Bool {
+        startOfDay(date) > startOfDay(.now)
+    }
+
     static func dayNumber(_ date: Date) -> Int {
         calendar.component(.day, from: date)
     }
@@ -89,15 +117,39 @@ enum DateHelpers {
 
     // MARK: - Metinler
 
-    /// Örn. "14 – 20 Ara 2026" veya "29 Ara – 4 Oca 2027"
+    /// TR: "14 – 20 Ara 2026", "29 Ara – 4 Oca 2027"
+    /// EN: "Dec 14 – 20, 2026", "Dec 29 – Jan 4, 2027"
     static func weekTitle(for weekStart: Date) -> String {
         let end = addingDays(6, to: weekStart)
         let sameMonth = calendar.isDate(weekStart, equalTo: end, toGranularity: .month)
-        let startText = sameMonth
-            ? weekStart.formatted(.dateTime.day())
-            : weekStart.formatted(.dateTime.day().month(.abbreviated))
-        let endText = end.formatted(.dateTime.day().month(.abbreviated).year())
-        return "\(startText) – \(endText)"
+        let sameYear = calendar.isDate(weekStart, equalTo: end, toGranularity: .year)
+        let loc = locale
+
+        func month(_ date: Date) -> String { date.formatted(.dateTime.month(.abbreviated).locale(loc)) }
+        func day(_ date: Date) -> String { "\(dayNumber(date))" }
+        func year(_ date: Date) -> String { "\(calendar.component(.year, from: date))" }
+
+        if ThemeSettings.shared.language == .en {
+            if sameMonth {
+                return "\(month(weekStart)) \(day(weekStart)) – \(day(end)), \(year(end))"
+            }
+            let startYear = sameYear ? "" : ", \(year(weekStart))"
+            return "\(month(weekStart)) \(day(weekStart))\(startYear) – \(month(end)) \(day(end)), \(year(end))"
+        } else {
+            if sameMonth {
+                return "\(day(weekStart)) – \(day(end)) \(month(end)) \(year(end))"
+            }
+            let startYear = sameYear ? "" : " \(year(weekStart))"
+            return "\(day(weekStart)) \(month(weekStart))\(startYear) – \(day(end)) \(month(end)) \(year(end))"
+        }
+    }
+
+    /// Kısa tarih: "14 Ara" / "Dec 14" (isteğe bağlı yıl ile).
+    static func shortDate(_ date: Date, withYear: Bool = false) -> String {
+        let style = withYear
+            ? Date.FormatStyle.dateTime.day().month(.abbreviated).year()
+            : Date.FormatStyle.dateTime.day().month(.abbreviated)
+        return date.formatted(style.locale(locale))
     }
 
     /// "Bu hafta", "Geçen hafta", "3 hafta önce" …
@@ -106,16 +158,16 @@ enum DateHelpers {
         let dayDiff = calendar.dateComponents([.day], from: current, to: weekStart).day ?? 0
         let weeks = Int((Double(dayDiff) / 7).rounded())
         switch weeks {
-        case 0: return "Bu hafta"
-        case -1: return "Geçen hafta"
-        case 1: return "Gelecek hafta"
-        case let value where value < 0: return "\(-value) hafta önce"
-        default: return "\(weeks) hafta sonra"
+        case 0: return L("Bu hafta", "This week")
+        case -1: return L("Geçen hafta", "Last week")
+        case 1: return L("Gelecek hafta", "Next week")
+        case let value where value < 0: return L("\(-value) hafta önce", "\(-value) weeks ago")
+        default: return L("\(weeks) hafta sonra", "In \(weeks) weeks")
         }
     }
 
-    /// Örn. "Çarşamba, 16 Aralık"
+    /// Örn. "16 Aralık Çarşamba" / "Wednesday, December 16"
     static func longDayTitle(_ date: Date) -> String {
-        date.formatted(.dateTime.weekday(.wide).day().month(.wide))
+        date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(locale))
     }
 }

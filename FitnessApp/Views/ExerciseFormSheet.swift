@@ -61,15 +61,15 @@ struct ExerciseFormSheet: View {
                             }
                         }
                     } header: {
-                        Text("Hareket").textCase(nil)
+                        Text(L("Hareket", "Exercise")).textCase(nil)
                     } footer: {
-                        Text("Bu günkü kaydı kütüphanedeki başka bir harekete taşır. Hareketin adını tüm geçmişte düzeltmek için hareket geçmişindeki kalem simgesini kullan.")
+                        Text(L("Bu günkü kaydı kütüphanedeki başka bir harekete taşır. Hareketin adını tüm geçmişte düzeltmek için hareket geçmişindeki kalem simgesini kullan.", "Moves this day's entry to another exercise in your library. To rename the exercise across all history, use the pencil icon in its history."))
                     }
                     .listRowBackground(Theme.card)
                 } else {
                     DraftExerciseSection(
                         exercise: $draft,
-                        headerTitle: "Yeni Hareket",
+                        headerTitle: L("Yeni Hareket", "New Exercise"),
                         referenceDate: referenceDate,
                         focus: $focusedField
                     )
@@ -78,20 +78,20 @@ struct ExerciseFormSheet: View {
             .scrollContentBackground(.hidden)
             .background(Theme.background)
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(isEditing ? "Hareketi Değiştir" : "Hareket Ekle")
+            .navigationTitle(isEditing ? L("Hareketi Değiştir", "Change Exercise") : L("Hareket Ekle", "Add Exercise"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Vazgeç") { dismiss() }
+                    Button(L("Vazgeç", "Cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Kaydet") { save() }
+                    Button(L("Kaydet", "Save")) { save() }
                         .fontWeight(.semibold)
                         .disabled(!canSave)
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
-                    Button("Bitti") { focusedField = nil }
+                    Button(L("Bitti", "Done")) { focusedField = nil }
                         .fontWeight(.semibold)
                 }
             }

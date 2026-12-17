@@ -12,7 +12,7 @@ struct PlaceholderView: View {
                 Label(title, systemImage: systemImage)
             } description: {
                 VStack(spacing: 8) {
-                    Text("Yakında Eklenecek")
+                    Text(L("Yakında Eklenecek", "Coming Soon"))
                         .font(.headline)
                         .foregroundStyle(Theme.accent)
                     Text(message)

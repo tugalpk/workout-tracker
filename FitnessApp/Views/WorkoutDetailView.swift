@@ -41,7 +41,7 @@ struct WorkoutDetailView: View {
                 Button {
                     activeSheet = .newExercise(workout)
                 } label: {
-                    Label("Hareket Ekle", systemImage: "plus")
+                    Label(L("Hareket Ekle", "Add Exercise"), systemImage: "plus")
                         .font(.body.weight(.semibold))
                         .foregroundStyle(Theme.accent)
                         .frame(maxWidth: .infinity)
@@ -53,10 +53,10 @@ struct WorkoutDetailView: View {
         .listSectionSpacing(14)
         .scrollContentBackground(.hidden)
         .background(Theme.background)
-        .alert("Antrenman Adı", isPresented: $isRenaming) {
-            TextField("Örn. Push Day", text: $renameText)
-            Button("Vazgeç", role: .cancel) {}
-            Button("Kaydet") {
+        .alert(L("Antrenman Adı", "Workout Name"), isPresented: $isRenaming) {
+            TextField(L("Örn. Push Day", "e.g. Push Day"), text: $renameText)
+            Button(L("Vazgeç", "Cancel"), role: .cancel) {}
+            Button(L("Kaydet", "Save")) {
                 let newTitle = renameText.trimmed
                 if !newTitle.isEmpty {
                     workout.title = newTitle
@@ -65,15 +65,15 @@ struct WorkoutDetailView: View {
             }
         }
         .confirmationDialog(
-            "Bu antrenman silinsin mi?",
+            L("Bu antrenman silinsin mi?", "Delete this workout?"),
             isPresented: $isConfirmingDelete,
             titleVisibility: .visible
         ) {
-            Button("Antrenmanı Sil", role: .destructive) {
+            Button(L("Antrenmanı Sil", "Delete Workout"), role: .destructive) {
                 withAnimation { WorkoutOperations.deleteWorkout(of: workout, in: modelContext) }
             }
         } message: {
-            Text("Tüm hareketler ve setler kalıcı olarak silinecek. Bu güne ait günlük notun, kilon ve fotoğrafların silinmez.")
+            Text(L("Tüm hareketler ve setler kalıcı olarak silinecek. Bu güne ait günlük notun, kilon ve fotoğrafların silinmez.", "All exercises and sets will be permanently deleted. This day's journal note, weight and photos stay."))
         }
     }
 
@@ -83,7 +83,7 @@ struct WorkoutDetailView: View {
                 Text(DateHelpers.longDayTitle(workout.date).uppercased())
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(Theme.textSecondary)
-                Text(workout.title.isEmpty ? "Antrenman" : workout.title)
+                Text(workout.title.isEmpty ? L("Antrenman", "Workout") : workout.title)
                     .font(.title2.weight(.bold))
                     .foregroundStyle(Theme.textPrimary)
                 Text(summary)
@@ -98,18 +98,18 @@ struct WorkoutDetailView: View {
                     renameText = workout.title
                     isRenaming = true
                 } label: {
-                    Label("Adı Düzenle", systemImage: "pencil")
+                    Label(L("Adı Düzenle", "Rename"), systemImage: "pencil")
                 }
                 Button {
                     activeSheet = .newExercise(workout)
                 } label: {
-                    Label("Hareket Ekle", systemImage: "plus")
+                    Label(L("Hareket Ekle", "Add Exercise"), systemImage: "plus")
                 }
                 Divider()
                 Button(role: .destructive) {
                     isConfirmingDelete = true
                 } label: {
-                    Label("Antrenmanı Sil", systemImage: "trash")
+                    Label(L("Antrenmanı Sil", "Delete Workout"), systemImage: "trash")
                 }
             } label: {
                 Image(systemName: "ellipsis")
@@ -127,6 +127,6 @@ struct WorkoutDetailView: View {
         let exerciseCount = workout.exercises.count
         let setCount = workout.totalSetCount
         let volume = WeightFormat.string(workout.totalVolume)
-        return "\(exerciseCount) hareket · \(setCount) set · \(volume) kg hacim"
+        return L("\(exerciseCount) hareket · \(setCount) set · \(volume) kg hacim", "\(exerciseCount) exercises · \(setCount) sets · \(volume) kg volume")
     }
 }

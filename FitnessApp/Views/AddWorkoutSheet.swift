@@ -51,7 +51,7 @@ struct AddWorkoutSheet: View {
                 ForEach($exercises) { $exercise in
                     DraftExerciseSection(
                         exercise: $exercise,
-                        headerTitle: "Hareket \(index(of: exercise.id) + 1)",
+                        headerTitle: L("Hareket \(index(of: exercise.id) + 1)", "Exercise \(index(of: exercise.id) + 1)"),
                         referenceDate: date,
                         focus: $focusedField,
                         canRemove: exercises.count > 1,
@@ -65,32 +65,32 @@ struct AddWorkoutSheet: View {
                             exercises.append(DraftExercise())
                         }
                     } label: {
-                        Label("Hareket Ekle", systemImage: "plus")
+                        Label(L("Hareket Ekle", "Add Exercise"), systemImage: "plus")
                             .font(.body.weight(.semibold))
                             .foregroundStyle(Theme.accent)
                     }
                 } footer: {
-                    Text("Ağırlığı boş bırakırsan 0 kg (vücut ağırlığı) olarak kaydedilir. Adı boş hareketler ve tekrarı girilmemiş setler kaydedilmez.")
+                    Text(L("Ağırlığı boş bırakırsan 0 kg (vücut ağırlığı) olarak kaydedilir. Adı boş hareketler ve tekrarı girilmemiş setler kaydedilmez.", "Leave weight empty to log 0 kg (bodyweight). Exercises without a name and sets without reps aren't saved."))
                 }
                 .listRowBackground(Theme.card)
             }
             .scrollContentBackground(.hidden)
             .background(Theme.background)
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle("Yeni Antrenman")
+            .navigationTitle(L("Yeni Antrenman", "New Workout"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Vazgeç") { dismiss() }
+                    Button(L("Vazgeç", "Cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Kaydet") { save() }
+                    Button(L("Kaydet", "Save")) { save() }
                         .fontWeight(.semibold)
                         .disabled(!canSave)
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
-                    Button("Bitti") { focusedField = nil }
+                    Button(L("Bitti", "Done")) { focusedField = nil }
                         .fontWeight(.semibold)
                 }
             }
@@ -99,7 +99,7 @@ struct AddWorkoutSheet: View {
 
     private var titleSection: some View {
         Section {
-            TextField("Antrenman adı (örn. Push Day)", text: $title)
+            TextField(L("Antrenman adı (örn. Push Day)", "Workout name (e.g. Push Day)"), text: $title)
                 .font(.headline)
                 .textInputAutocapitalization(.words)
                 .focused($focusedField, equals: .title)
@@ -141,11 +141,11 @@ struct AddWorkoutSheet: View {
                             }
                         } label: {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(workout.title.isEmpty ? "Antrenman" : workout.title)
+                                Text(workout.title.isEmpty ? L("Antrenman", "Workout") : workout.title)
                                     .font(.subheadline.weight(.semibold))
                                     .foregroundStyle(Theme.textPrimary)
                                     .lineLimit(1)
-                                Text("\(workout.date.formatted(.dateTime.day().month(.abbreviated))) · \(workout.exercises.count) hareket")
+                                Text(L("\(DateHelpers.shortDate(workout.date)) · \(workout.exercises.count) hareket", "\(DateHelpers.shortDate(workout.date)) · \(workout.exercises.count) exercises"))
                                     .font(.caption)
                                     .foregroundStyle(Theme.textSecondary)
                             }
@@ -167,9 +167,9 @@ struct AddWorkoutSheet: View {
                 .padding(.vertical, 2)
             }
         } header: {
-            Text("Önceki antrenmanı tekrarla").textCase(nil)
+            Text(L("Önceki antrenmanı tekrarla", "Repeat a previous workout")).textCase(nil)
         } footer: {
-            Text("Hareketler ve son setlerin kopyalanır; kaydetmeden önce değiştirebilirsin.")
+            Text(L("Hareketler ve son setlerin kopyalanır; kaydetmeden önce değiştirebilirsin.", "Exercises and your last sets are copied; you can edit them before saving."))
         }
         .listRowBackground(Theme.card)
     }
