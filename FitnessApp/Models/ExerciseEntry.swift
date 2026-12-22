@@ -32,6 +32,6 @@ extension ExerciseEntry {
     }
 
     var volume: Double {
-        sets.reduce(0) { $0 + $1.weight * Double($1.reps) }
+        sets.reduce(0) { $0 + $1.volume }
     }
 }

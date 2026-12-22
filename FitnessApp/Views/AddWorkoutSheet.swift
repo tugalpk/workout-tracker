@@ -70,7 +70,7 @@ struct AddWorkoutSheet: View {
                             .foregroundStyle(Theme.accent)
                     }
                 } footer: {
-                    Text(L("Ağırlığı boş bırakırsan 0 kg (vücut ağırlığı) olarak kaydedilir. Adı boş hareketler ve tekrarı girilmemiş setler kaydedilmez.", "Leave weight empty to log 0 kg (bodyweight). Exercises without a name and sets without reps aren't saved."))
+                    Text(L("Soluk sayılar öneridir. Tekrarı girip ağırlığı boş bırakırsan önerilen ağırlık, öneri yoksa 0 kg (vücut ağırlığı) kaydedilir. Adı boş hareketler ve tekrarı girilmemiş setler kaydedilmez.", "Dimmed numbers are suggestions. If you enter reps and leave weight empty, the suggested weight is logged, or 0 kg (bodyweight) if there is none. Exercises without a name and sets without reps aren't saved."))
                 }
                 .listRowBackground(Theme.card)
             }
@@ -185,7 +185,8 @@ struct AddWorkoutSheet: View {
             return DraftExercise(
                 name: entry.name,
                 sets: sets,
-                previousSummary: LibraryOperations.summary(of: entry)
+                previousSummary: LibraryOperations.summary(of: entry),
+                suggestion: entry.definition?.setSuggestion
             )
         }
         exercises = drafts.isEmpty ? [DraftExercise()] : drafts
@@ -202,12 +203,13 @@ struct AddWorkoutSheet: View {
     }
 
     private func save() {
-        WorkoutOperations.createWorkout(
+        let records = WorkoutOperations.createWorkout(
             title: title,
             on: date,
             exercises: exercises,
             in: modelContext
         )
+        RecordCenter.shared.announce(records)
         dismiss()
     }
 }

@@ -3,7 +3,7 @@
 Kişisel antrenman, günlük ve gelişim fotoğrafı takibi. SwiftUI + SwiftData, iOS 17+,
 tamamen çevrimdışı. Xcode projesi/hedef adı `FitnessApp`; ana ekranda görünen ad **Logger Room**.
 
-**Güncel sürüm: v1.6**
+**Güncel sürüm: v1.7**
 
 ## Derleme ve Kurulum
 
@@ -36,6 +36,7 @@ FitnessApp/
     │   ├── ProgressPhoto.swift       @Model – gelişim fotoğrafı (uygulama içinde saklanır)
     │   ├── WorkoutOperations.swift   Antrenman/hareket/set ekleme ve silme
     │   ├── LibraryOperations.swift   Kütüphane: bul/oluştur, yeniden adlandır, geçmiş
+    │   ├── RecordOperations.swift    Kişisel rekorlar ve set önerisi
     │   ├── MuscleOperations.swift    Bölgeler: hazır bölgeler, durum ve sıralama
     │   ├── DayOperations.swift       Journal ve fotoğraf işlemleri
     │   └── DraftModels.swift         Form taslakları
@@ -76,6 +77,19 @@ FitnessApp/
 - **Ayarlar:** Sağ üstteki dişli: dil, görünüm, vurgu rengi, hatırlatmalar.
 
 ## Sürüm Notları
+
+### v1.7
+**Yeni**
+- **Kişisel rekorlar:** Bir harekette şimdiye kadarki en yüksek ağırlığı ya da tek setteki
+  en yüksek hacmi (ağırlık × tekrar) geçince ekranın üstünde kupalı bir bildirim çıkıyor.
+  Eşitlemek rekor sayılmıyor; bir hareketin ilk seti yalnızca başlangıç değeri oluyor.
+- Günlük'te not ya da kilo yazarken klavyenin üstünde **Bitti** butonu çıkıyor; klavyeyi kapatıyor.
+- Antrenman ekranında her setin yanında o setin toplam ağırlığı yazıyor (örn. 250 kg).
+
+**Değişiklikler**
+- Yeni set artık son setin değerleriyle dolu gelmiyor. En yüksek ağırlık ve o ağırlıktaki
+  en çok tekrar soluk renkte öneriliyor. Tekrarı girilmeyen set kaydedilmiyor;
+  "Öneriyi kullan" öneriyi tek dokunuşla alanlara yazıyor.
 
 ### v1.6
 **Yeni**

@@ -80,6 +80,11 @@ extension ExerciseDefinition {
             }
     }
 
+    /// Yeni set için öneri: en yüksek ağırlık ve o ağırlıktaki en çok tekrar.
+    var setSuggestion: SetSuggestion? {
+        bestSet.map { SetSuggestion(weight: $0.weight, reps: $0.reps) }
+    }
+
     /// Epley formülüyle tahmini 1 tekrar maksimum: ağırlık × (1 + tekrar / 30).
     var bestEstimatedOneRepMax: Double? {
         let values = sessions

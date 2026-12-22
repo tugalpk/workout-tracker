@@ -15,6 +15,9 @@ struct SetFormSheet: View {
 
     let mode: Mode
 
+    /// Yeni sette alanlar boşken soluk gösterilen en ağır set.
+    private let suggestion: SetSuggestion?
+
     @State private var weightText: String
     @State private var repsText: String
     @FocusState private var focusedField: FormField?
@@ -25,21 +28,35 @@ struct SetFormSheet: View {
         self.mode = mode
         switch mode {
         case .add(let exercise):
-            // Yeni set, bu hareketteki son setle; hiç set yoksa önceki seansın ilk setiyle başlar.
-            let previousFirst = exercise.definition?
-                .latestSession(before: exercise.workoutDay?.date)?
-                .sortedSets.first
-            let last = exercise.sortedSets.last ?? previousFirst
-            _weightText = State(initialValue: last.map { WeightFormat.string($0.weight) } ?? "")
-            _repsText = State(initialValue: last.map { String($0.reps) } ?? "")
+            suggestion = exercise.definition?.setSuggestion
+            _weightText = State(initialValue: "")
+            _repsText = State(initialValue: "")
         case .edit(let setEntry):
+            suggestion = nil
             _weightText = State(initialValue: WeightFormat.string(setEntry.weight))
             _repsText = State(initialValue: String(setEntry.reps))
         }
     }
 
+    /// Ağırlık boşsa ekranda görünen önerilen ağırlık geçerlidir (öneri yoksa 0 kg).
+    private var enteredWeight: Double? {
+        if weightText.trimmed.isEmpty, let suggestion { return suggestion.weight }
+        return NumberParsing.weight(from: weightText)
+    }
+
+    /// Tekrar öneriden alınmaz: girilmemiş set kaydedilmez.
     private var canSave: Bool {
-        NumberParsing.weight(from: weightText) != nil && NumberParsing.reps(from: repsText) != nil
+        enteredWeight != nil && NumberParsing.reps(from: repsText) != nil
+    }
+
+    private var footerText: String {
+        if suggestion != nil {
+            return L(
+                "Soluk sayılar öneridir: en yüksek ağırlığın ve o ağırlıktaki en çok tekrarın. Kaydetmek için tekrarı gir. Ağırlığı boş bırakırsan önerilen ağırlık kaydedilir; vücut ağırlığı için 0 yaz.",
+                "Dimmed numbers are a suggestion: your heaviest weight and your most reps at it. Enter reps to save. Leave weight empty to log the suggested weight; type 0 for bodyweight."
+            )
+        }
+        return L("Ağırlığı boş bırakırsan 0 kg (vücut ağırlığı) olarak kaydedilir.", "Leave weight empty to log 0 kg (bodyweight).")
     }
 
     private var headerText: String {
@@ -64,6 +81,7 @@ struct SetFormSheet: View {
                 Section {
                     adjustRow(
                         title: L("Ağırlık", "Weight"),
+                        placeholder: suggestion?.weightText ?? "0",
                         text: $weightText,
                         unit: "kg",
                         keyboard: .decimalPad,
@@ -73,6 +91,7 @@ struct SetFormSheet: View {
                     )
                     adjustRow(
                         title: L("Tekrar", "Reps"),
+                        placeholder: suggestion?.repsText ?? "0",
                         text: $repsText,
                         unit: L("tekrar", "reps"),
                         keyboard: .numberPad,
@@ -80,10 +99,26 @@ struct SetFormSheet: View {
                         onMinus: { adjustReps(by: -1) },
                         onPlus: { adjustReps(by: 1) }
                     )
+                    if let suggestion, weightText.isEmpty, repsText.isEmpty {
+                        Button {
+                            weightText = suggestion.weightText
+                            repsText = suggestion.repsText
+                        } label: {
+                            Label(
+                                L(
+                                    "Öneriyi kullan: \(suggestion.weightText) kg x \(suggestion.repsText)",
+                                    "Use suggestion: \(suggestion.weightText) kg x \(suggestion.repsText)"
+                                ),
+                                systemImage: "arrow.down.circle"
+                            )
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Theme.accent)
+                        }
+                    }
                 } header: {
                     Text(headerText).textCase(nil)
                 } footer: {
-                    Text(L("Ağırlığı boş bırakırsan 0 kg (vücut ağırlığı) olarak kaydedilir.", "Leave weight empty to log 0 kg (bodyweight)."))
+                    Text(footerText)
                 }
                 .listRowBackground(Theme.card)
             }
@@ -111,6 +146,7 @@ struct SetFormSheet: View {
 
     private func adjustRow(
         title: String,
+        placeholder: String,
         text: Binding<String>,
         unit: String,
         keyboard: UIKeyboardType,
@@ -127,7 +163,7 @@ struct SetFormSheet: View {
             roundButton(systemName: "minus", action: onMinus)
 
             NumericInputField(
-                placeholder: "0",
+                placeholder: placeholder,
                 text: text,
                 unit: unit,
                 keyboard: keyboard,
@@ -153,29 +189,29 @@ struct SetFormSheet: View {
     }
 
     private func adjustWeight(by delta: Double) {
-        let current = NumberParsing.weight(from: weightText) ?? 0
+        let current = enteredWeight ?? 0
         weightText = WeightFormat.string(max(0, current + delta))
     }
 
     private func adjustReps(by delta: Int) {
-        let current = Int(repsText.trimmed) ?? 0
+        let current = Int(repsText.trimmed) ?? suggestion?.reps ?? 0
         repsText = String(max(1, current + delta))
     }
 
     private func save() {
         guard
-            let weight = NumberParsing.weight(from: weightText),
+            let weight = enteredWeight,
             let reps = NumberParsing.reps(from: repsText)
         else { return }
 
+        let records: [ExerciseRecords]
         switch mode {
         case .add(let exercise):
-            WorkoutOperations.addSet(to: exercise, weight: weight, reps: reps, in: modelContext)
+            records = WorkoutOperations.addSet(to: exercise, weight: weight, reps: reps, in: modelContext)
         case .edit(let setEntry):
-            setEntry.weight = weight
-            setEntry.reps = reps
-            WorkoutOperations.save(modelContext)
+            records = WorkoutOperations.update(setEntry, weight: weight, reps: reps, in: modelContext)
         }
+        RecordCenter.shared.announce(records)
         dismiss()
     }
 }

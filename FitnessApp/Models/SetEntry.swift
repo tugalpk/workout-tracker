@@ -21,3 +21,8 @@ final class SetEntry {
         self.isCompleted = isCompleted
     }
 }
+
+extension SetEntry {
+    /// Set hacmi: ağırlık × tekrar (kg).
+    var volume: Double { weight * Double(reps) }
+}
