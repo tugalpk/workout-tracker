@@ -146,6 +146,12 @@ enum Theme {
     static let futureDayBorder = Color.dynamic(light: 0xDCDCE3, dark: 0x1B1B23)
     static let futureDayText = Color.dynamic(light: 0xA3A3AE, dark: 0x5A5A66)
 
+    /// Henüz girilmemiş alanlardaki soluk öneri yazısı.
+    static let placeholder = Color.dynamic(light: 0xA3A3AE, dark: 0x5A5A66)
+
+    /// Rekor kupası.
+    static let trophy = Color.dynamic(light: 0xB7860B, dark: 0xF2C14E)
+
     /// Kullanıcının seçtiği vurgu rengi.
     static var accent: Color { ThemeSettings.shared.accentPreset.color }
 

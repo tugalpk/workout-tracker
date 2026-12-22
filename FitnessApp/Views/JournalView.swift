@@ -156,11 +156,10 @@ private struct JournalDayEditor: View {
         .scrollContentBackground(.hidden)
         .background(Theme.background)
         .scrollDismissesKeyboard(.interactively)
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button(L("Bitti", "Done")) { focusedField = nil }
-                    .fontWeight(.semibold)
+        // Klavye araç çubuğu bu ekranda görünmediği için buton içeriğin altına, klavyenin hemen üstüne konur.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if focusedField != nil {
+                doneBar
             }
         }
         // Yazmayı bıraktıktan kısa süre sonra kaydet.
@@ -171,6 +170,28 @@ private struct JournalDayEditor: View {
         }
         // Gün ya da sekme değişirken son hali kaçırma.
         .onDisappear { save() }
+    }
+
+    /// Yazarken klavyenin üstünde duran, kaydedip klavyeyi kapatan buton.
+    private var doneBar: some View {
+        HStack {
+            Spacer()
+            Button {
+                save()
+                focusedField = nil
+            } label: {
+                Label(L("Bitti", "Done"), systemImage: "checkmark")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Theme.onAccent)
+                    .padding(.horizontal, 20)
+                    .frame(height: 44)
+                    .background(Capsule().fill(Theme.accent))
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(Theme.background)
     }
 
     private func dayContextRow(for day: WorkoutDay) -> some View {

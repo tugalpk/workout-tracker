@@ -101,7 +101,8 @@ struct ExerciseFormSheet: View {
     private func save() {
         switch mode {
         case .add(let workout):
-            WorkoutOperations.addExercise(from: draft, to: workout, in: modelContext)
+            let records = WorkoutOperations.addExercise(from: draft, to: workout, in: modelContext)
+            RecordCenter.shared.announce(records)
         case .edit(let exercise):
             LibraryOperations.relink(exercise, toName: draft.trimmedName, in: modelContext)
         }

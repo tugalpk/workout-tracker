@@ -17,7 +17,7 @@ enum FormField: Hashable {
 /// `AddWorkoutSheet` ve `ExerciseFormSheet` tarafından ortak kullanılır.
 ///
 /// Hareket adı serbest metin yerine kütüphaneden aranarak seçilir. Seçilen hareketin
-/// önceki seansı varsa özeti gösterilir ve setler boşsa o seansın değerleriyle doldurulur.
+/// önceki seansı varsa özeti gösterilir; boş setlerde hareketin en ağır seti soluk öneri olarak çıkar.
 struct DraftExerciseSection: View {
     @Environment(\.modelContext) private var modelContext
 
@@ -95,13 +95,16 @@ struct DraftExerciseSection: View {
         let previous = LibraryOperations.latestSession(forName: name, before: referenceDate, in: modelContext)
         exercise.previousSummary = previous.map { LibraryOperations.summary(of: $0) }
 
-        // Setlere henüz bir şey girilmediyse önceki seansın değerleriyle başla.
-        if let previous, exercise.sets.allSatisfy(\.isEmpty) {
-            let prefilled = previous.sortedSets.map {
-                DraftSet(weightText: WeightFormat.string($0.weight), repsText: String($0.reps))
-            }
-            if !prefilled.isEmpty {
-                exercise.sets = prefilled
+        let suggestion = LibraryOperations.find(named: name, in: modelContext)?.setSuggestion
+        exercise.suggestion = suggestion
+
+        if exercise.sets.allSatisfy(\.isEmpty) {
+            // Henüz bir şey girilmediyse önceki seanstaki kadar boş set aç.
+            let count = max(1, previous?.sets.count ?? 1)
+            exercise.sets = (0..<count).map { _ in DraftSet(suggestion: suggestion) }
+        } else {
+            for index in exercise.sets.indices {
+                exercise.sets[index].suggestion = suggestion
             }
         }
     }
@@ -121,7 +124,7 @@ struct DraftSetRow: View {
                 .frame(width: 46, alignment: .leading)
 
             NumericInputField(
-                placeholder: "0",
+                placeholder: draftSet.suggestion?.weightText ?? "0",
                 text: $draftSet.weightText,
                 unit: "kg",
                 keyboard: .decimalPad,
@@ -134,7 +137,7 @@ struct DraftSetRow: View {
                 .foregroundStyle(Theme.textSecondary)
 
             NumericInputField(
-                placeholder: "0",
+                placeholder: draftSet.suggestion?.repsText ?? "0",
                 text: $draftSet.repsText,
                 unit: L("tekrar", "reps"),
                 keyboard: .numberPad,
@@ -159,7 +162,7 @@ struct NumericInputField: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            TextField(placeholder, text: $text)
+            TextField(placeholder, text: $text, prompt: Text(placeholder).foregroundStyle(Theme.placeholder))
                 .keyboardType(keyboard)
                 .multilineTextAlignment(.trailing)
                 .font(.body.weight(.semibold).monospacedDigit())

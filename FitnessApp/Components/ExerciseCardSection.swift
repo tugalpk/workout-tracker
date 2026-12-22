@@ -137,7 +137,7 @@ struct ExerciseCardSection: View {
     }
 }
 
-/// "Set 1: 80 kg x 8 tekrar" satırı.
+/// "Set 1: 80 kg x 8 tekrar" satırı; sağda set hacmi (640 kg).
 struct SetRowView: View {
     let setEntry: SetEntry
     var isEditing: Bool = false
@@ -156,6 +156,16 @@ struct SetRowView: View {
             .foregroundStyle(Theme.textPrimary)
 
             Spacer(minLength: 0)
+
+            if setEntry.volume > 0 {
+                Text("\(WeightFormat.string(setEntry.volume)) kg")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(Theme.textSecondary)
+                    .accessibilityLabel(L(
+                        "Set hacmi \(WeightFormat.string(setEntry.volume)) kg",
+                        "Set volume \(WeightFormat.string(setEntry.volume)) kg"
+                    ))
+            }
 
             if isEditing {
                 Image(systemName: "pencil")

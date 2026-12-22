@@ -35,6 +35,7 @@ struct MainTabView: View {
                 .tag(AppTab.journal)
         }
         .tint(Theme.accent)
+        .recordBanner()
         .environment(\.locale, ThemeSettings.shared.language.locale)
         .onAppear {
             ThemeSettings.shared.applyAppearance()
