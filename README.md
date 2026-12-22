@@ -3,7 +3,7 @@
 Kişisel antrenman, günlük ve gelişim fotoğrafı takibi. SwiftUI + SwiftData, iOS 17+,
 tamamen çevrimdışı. Xcode projesi/hedef adı `FitnessApp`; ana ekranda görünen ad **Logger Room**.
 
-**Güncel sürüm: v1.7**
+**Güncel sürüm: v1.7.1**
 
 ## Derleme ve Kurulum
 
@@ -68,7 +68,8 @@ FitnessApp/
 
 ## Kullanım
 
-- **Takvim:** Güne dokun; oklarla ya da şeridi kaydırarak hafta değiştir. **Bugün**
+- **Takvim:** Güne dokun; oklarla ya da şeridi kaydırarak hafta değiştir. Geri gidince
+  haftanın Pazar'ı, ileri gidince Pazartesi'si, bu haftaya gelince bugün seçilir. **Bugün**
   seni bugüne döndürür. Henüz gelmemiş günler koyu görünür ama seçilebilir.
 - **Antrenman:** Gün görüntüleme modunda açılır. Eklemek, düzenlemek ya da silmek için
   başlığın yanındaki **Düzenle**'ye dokun; bitince **Bitti**.
@@ -77,6 +78,11 @@ FitnessApp/
 - **Ayarlar:** Sağ üstteki dişli: dil, görünüm, vurgu rengi, hatırlatmalar.
 
 ## Sürüm Notları
+
+### v1.7.1
+**Değişiklikler**
+- Hafta değiştirince artık haftanın aynı günü seçilmiyor: geri gidince Pazar, ileri
+  gidince Pazartesi, bu haftaya gelince her zaman bugün seçiliyor.
 
 ### v1.7
 **Yeni**

@@ -58,9 +58,12 @@ enum DateHelpers {
         daysOfWeek(startingAt: startOfWeek(for: date))
     }
 
-    /// Haftanın aynı gününü koruyarak ileri/geri hafta kaydırır.
+    /// Hafta kaydırınca seçilecek gün: bu haftaya gelince bugün,
+    /// geri gidince haftanın son günü (Pazar), ileri gidince ilk günü (Pazartesi).
     static func shiftWeek(_ date: Date, by weeks: Int) -> Date {
-        addingDays(weeks * 7, to: startOfDay(date))
+        let target = addingDays(weeks * 7, to: startOfWeek(for: date))
+        if isSameDay(target, startOfWeek(for: .now)) { return startOfDay(.now) }
+        return weeks < 0 ? addingDays(6, to: target) : target
     }
 
     /// 0 = Pazartesi … 6 = Pazar
