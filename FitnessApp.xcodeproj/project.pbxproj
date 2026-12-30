@@ -8,6 +8,7 @@
 
 /* Begin PBXFileReference section */
 		F17A00000000000000000001 /* FitnessApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FitnessApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F17B00000000000000000001 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FitnessAppUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -16,6 +17,7 @@
 			path = FitnessApp;
 			sourceTree = "<group>";
 		};
+		F17B00000000000000000002 = {isa = PBXFileSystemSynchronizedRootGroup; path = FitnessAppUITests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -33,6 +35,7 @@
 			isa = PBXGroup;
 			children = (
 				F17A00000000000000000002 /* FitnessApp */,
+				F17B00000000000000000002,
 				F17A00000000000000000005 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +44,7 @@
 			isa = PBXGroup;
 			children = (
 				F17A00000000000000000001 /* FitnessApp.app */,
+				F17B00000000000000000001,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -70,8 +74,16 @@
 			productReference = F17A00000000000000000001 /* FitnessApp.app */;
 			productType = "com.apple.product-type.application";
 		};
+		F17B00000000000000000003 = {isa = PBXNativeTarget; buildConfigurationList = F17B00000000000000000004; buildPhases = (F17B00000000000000000005, F17B00000000000000000006); buildRules = (); dependencies = (F17B00000000000000000007); fileSystemSynchronizedGroups = (F17B00000000000000000002); name = FitnessAppUITests; productName = FitnessAppUITests; productReference = F17B00000000000000000001; productType = "com.apple.product-type.bundle.ui-testing"; };
 /* End PBXNativeTarget section */
 
+		F17B00000000000000000005 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		F17B00000000000000000006 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		F17B00000000000000000007 = {isa = PBXTargetDependency; target = F17A00000000000000000006; targetProxy = F17B00000000000000000008; };
+		F17B00000000000000000008 = {isa = PBXContainerItemProxy; containerPortal = F17A00000000000000000009; proxyType = 1; remoteGlobalIDString = F17A00000000000000000006; remoteInfo = FitnessApp; };
+		F17B00000000000000000004 = {isa = XCConfigurationList; buildConfigurations = (F17B00000000000000000009, F17B00000000000000000010); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		F17B00000000000000000009 = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = com.tugalp.FitnessAppUITests; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 1; TEST_TARGET_NAME = FitnessApp; }; name = Debug; };
+		F17B00000000000000000010 = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = com.tugalp.FitnessAppUITests; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 1; TEST_TARGET_NAME = FitnessApp; }; name = Release; };
 /* Begin PBXProject section */
 		F17A00000000000000000009 /* Project object */ = {
 			isa = PBXProject;
@@ -101,6 +113,7 @@
 			projectRoot = "";
 			targets = (
 				F17A00000000000000000006 /* FitnessApp */,
+				F17B00000000000000000003,
 			);
 		};
 /* End PBXProject section */

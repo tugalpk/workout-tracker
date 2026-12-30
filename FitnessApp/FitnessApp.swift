@@ -14,6 +14,7 @@ struct FitnessApp: App {
                 for: WorkoutDay.self, ExerciseEntry.self, SetEntry.self, ExerciseDefinition.self, ProgressPhoto.self, MuscleGroup.self,
                 MeasurementType.self, MeasurementEntry.self
             )
+            DemoSeed.run(modelContainer)
         } catch {
             fatalError("SwiftData ModelContainer oluşturulamadı: \(error)")
         }

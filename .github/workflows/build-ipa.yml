@@ -1,59 +1,46 @@
 name: Build unsigned IPA
-
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
-
+permissions:
+  contents: write
 jobs:
-  build:
+  sim:
     runs-on: macos-15
-    timeout-minutes: 30
-
+    timeout-minutes: 40
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Select latest stable Xcode
-        uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: latest-stable
-
-      - name: Show Xcode version
-        run: xcodebuild -version
-
-      - name: Build (iphoneos, Release, no signing)
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: maxim-lobanov/setup-xcode@v1
+        with: { xcode-version: latest-stable }
+      - name: Test
         run: |
-          set -o pipefail
-          xcodebuild \
-            -project FitnessApp.xcodeproj \
-            -target FitnessApp \
-            -configuration Release \
-            -sdk iphoneos \
-            SYMROOT="$PWD/build" \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            build | tee xcodebuild.log
-
-      - name: Package .ipa
+          set -x
+          DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
+          xcrun simctl boot $DEV || true
+          git worktree add ../old origin/v1.7.1-hafta-oklari
+          cp ci/old-seed.swift ../old/FitnessApp/DemoSeed.swift
+          python3 -c "
+          p='../old/FitnessApp/FitnessApp.swift'; s=open(p).read(); a='        } catch {'
+          open(p,'w').write(s.replace(a,'            DemoSeed.run(modelContainer)\n'+a,1))"
+          (cd ../old && xcodebuild -project FitnessApp.xcodeproj -scheme FitnessApp -configuration Debug -destination id=$DEV -derivedDataPath dd build > ../old.log 2>&1) || { grep error: ../old.log; exit 1; }
+          xcrun simctl bootstatus $DEV
+          xcrun simctl install $DEV ../old/dd/Build/Products/Debug-iphonesimulator/FitnessApp.app
+          xcrun simctl launch $DEV com.tugalp.FitnessApp -demoSeed
+          sleep 15; xcrun simctl terminate $DEV com.tugalp.FitnessApp
+          mkdir -p out
+          xcodebuild -project FitnessApp.xcodeproj -scheme FitnessApp -destination id=$DEV -derivedDataPath dd -resultBundlePath r.xcresult -parallel-testing-enabled NO test > test.log 2>&1 || true
+          grep -E "error:|Test Case|warning: .*FitnessApp|Fatal|TEST" test.log | sort -u > out/summary.txt
+          tail -40 test.log > out/tail.txt
+          xcrun xcresulttool export attachments --path r.xcresult --output-path att || true
+          python3 - <<'P'
+          import json,os,shutil
+          for t in json.load(open('att/manifest.json')):
+              for a in t['attachments']:
+                  shutil.copy('att/'+a['exportedFileName'],'out/'+a['suggestedHumanReadableName'].split('_')[0]+os.path.splitext(a['exportedFileName'])[1])
+          P
+          for f in out/*.png out/*.heic; do [ -f "$f" ] && sips -Z 1300 -s format jpeg "$f" --out "${f%.*}.jpg" && rm "$f"; done
+      - name: Push results
+        if: always()
         run: |
-          rm -rf Payload FitnessApp.ipa
-          mkdir Payload
-          cp -R build/Release-iphoneos/FitnessApp.app Payload/
-          zip -qry FitnessApp.ipa Payload
-          ls -lh FitnessApp.ipa
-
-      - name: Upload .ipa
-        uses: actions/upload-artifact@v4
-        with:
-          name: FitnessApp-ipa
-          path: FitnessApp.ipa
-          retention-days: 30
-
-      - name: Upload build log (on failure)
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: xcodebuild-log
-          path: xcodebuild.log
+          git config user.name tugalpk; git config user.email kumlutugalptualptugalp@outlook.com
+          git checkout --orphan gecici-sonuc-$GITHUB_RUN_NUMBER; git rm -rqf --cached .; git add -f out; git commit -qm sonuc; git push -f origin HEAD
