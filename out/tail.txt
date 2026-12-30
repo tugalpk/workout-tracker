@@ -1,0 +1,40 @@
+    t =    36.86s         Wait for com.tugalp.FitnessApp to idle
+    t =    36.86s         Find the "Kapat" Button
+    t =    36.93s         Check for interrupting elements affecting "Kapat" Button
+    t =    37.11s         Synthesize event
+    t =    37.44s         Wait for com.tugalp.FitnessApp to idle
+    t =    38.41s     Tap Button (First Match)
+    t =    38.41s         Wait for com.tugalp.FitnessApp to idle
+    t =    38.45s         Find the Button (First Match)
+    t =    38.58s         Check for interrupting elements affecting "Bölgeler. En uzun süredir çalışılmayan: Biceps" Button
+    t =    38.73s         Synthesize event
+    t =    39.05s         Wait for com.tugalp.FitnessApp to idle
+    t =    40.61s Added attachment named '24-bolgeler'
+    t =    40.61s     Tap "Triceps" StaticText
+    t =    40.61s         Wait for com.tugalp.FitnessApp to idle
+    t =    40.62s         Find the "Triceps" StaticText
+    t =    41.45s         Check for interrupting elements affecting "Triceps" StaticText
+    t =    41.60s         Synthesize event
+    t =    41.91s         Wait for com.tugalp.FitnessApp to idle
+    t =    43.74s Added attachment named '25-triceps'
+    t =    43.74s Tear Down
+Test Case '-[FitnessAppUITests.Tests testOtherCharts]' passed (43.989 seconds).
+Test Suite 'Tests' failed at 2026-12-30 12:15:59.228.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 156.446 (156.448) seconds
+Test Suite 'FitnessAppUITests.xctest' failed at 2026-12-30 12:15:59.228.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 156.446 (156.449) seconds
+Test Suite 'All tests' failed at 2026-12-30 12:15:59.229.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 156.446 (156.451) seconds
+2026-12-30 12:16:57.457 xcodebuild[7904:28425] [MT] IDETestOperationsObserverDebug: 250.382 elapsed -- Testing started completed.
+2026-12-30 12:16:57.458 xcodebuild[7904:28425] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-30 12:16:57.458 xcodebuild[7904:28425] [MT] IDETestOperationsObserverDebug: 250.382 sec, +250.382 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/workout-tracker/workout-tracker/r.xcresult
+
+Failing tests:
+	Tests.testMeasurementsAndCharts()
+
+** TEST FAILED **
+
+Testing started
