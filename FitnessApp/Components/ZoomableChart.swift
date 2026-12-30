@@ -30,8 +30,13 @@ struct ZoomableChart: View {
     @State private var scrollStart: Date
     @State private var pinchOrigin: (start: Date, length: TimeInterval)?
     @State private var selectedDate: Date?
-    /// Çizim alanının, dikey eksen yazıları hariç yatay yeri.
-    @State private var plotFrame: CGRect = .zero
+    @State private var plot = PlotFrame()
+
+    /// Kaydırılan çizimin tamamının (`window` boyunca) yeri. Kaydırırken sürekli değiştiği için
+    /// gözlenmeyen bir nesnede durur; `@State` değer olsaydı her karede grafik yeniden çizilirdi.
+    private final class PlotFrame {
+        var rect: CGRect = .zero
+    }
 
     private struct PlottedSeries: Identifiable {
         let series: ChartSeries
@@ -76,7 +81,6 @@ struct ZoomableChart: View {
             chart
             legend
             hint
-            Text(verbatim: "plot \(plotFrame) start \(scrollStart.formatted()) len \(length/86400) sel \(selectedDate?.formatted() ?? "-")").font(.caption2)
         }
         .onChange(of: window) { old, new in
             // Yeni kayıt eklenince sona git; yalnızca seri açılıp kapandıysa bakılan yerde kal.
@@ -117,7 +121,7 @@ struct ZoomableChart: View {
             GeometryReader { geometry in
                 let frame = proxy.plotFrame.map { geometry[$0] } ?? .zero
                 Color.clear
-                    .onChange(of: frame, initial: true) { _, newFrame in plotFrame = newFrame }
+                    .onChange(of: frame, initial: true) { _, newFrame in plot.rect = newFrame }
             }
         }
         .frame(height: 200)
@@ -203,9 +207,9 @@ struct ZoomableChart: View {
     private var tap: some Gesture {
         SpatialTapGesture()
             .onEnded { value in
-                guard plotFrame.width > 0 else { return }
-                let fraction = (value.location.x - plotFrame.minX) / plotFrame.width
-                let date = scrollStart.addingTimeInterval(length * min(max(fraction, 0), 1))
+                guard plot.rect.width > 0 else { return }
+                let fraction = (value.location.x - plot.rect.minX) / plot.rect.width
+                let date = window.start.addingTimeInterval(window.totalLength * fraction)
                 let nearest = ChartMath.nearest(to: date, in: series.flatMap(\.points))?.date
                 selectedDate = nearest == snappedDate ? nil : nearest
             }
