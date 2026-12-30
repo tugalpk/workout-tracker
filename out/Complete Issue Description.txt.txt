@@ -1,0 +1,18 @@
+Failed to tap "Yeni ölçü ekle" Button: No matches found for Elements matching predicate '"Yeni ölçü ekle" IN identifiers' from input {(
+    Button, identifier: 'camera', label: 'Fotoğraflar',
+    Button, identifier: 'dumbbell', label: 'Antrenmanlarım',
+    Button, identifier: 'book', label: 'Günlük', Selected,
+    Button, label: 'Bugün', Disabled,
+    Button, identifier: 'gearshape', label: 'Ayarlar',
+    Button, identifier: 'chevron.left', label: 'Önceki hafta',
+    Button, identifier: 'chevron.right', label: 'Sonraki hafta',
+    Button, label: '28 Aralık Pazartesi',
+    Button, label: '29 Aralık Salı',
+    Button, label: '30 Aralık Çarşamba, antrenman var',
+    Button, label: '31 Aralık Perşembe',
+    Button, label: '1 Ocak Cuma',
+    Button, label: '2 Ocak Cumartesi',
+    Button, label: '3 Ocak Pazar',
+    Button, label: 'Grafikleri karşılaştır',
+    Button, label: 'Tüm kayıtları göster'
+)}

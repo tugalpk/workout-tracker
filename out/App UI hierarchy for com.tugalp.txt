@@ -1,0 +1,177 @@
+Application, 0x115e4ae40, pid: 14129, label: 'Logger Room' <App element pid: 14129>
+  Window (Main), 0x115e48280, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14129, elementOrHash.elementID: 4462512128.3>
+    Other, 0x115e48500, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14129, elementOrHash.elementID: 4472931840.4>
+      Other, 0x115e48640, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14129, elementOrHash.elementID: 4472360704.5>
+        Other, 0x115e48780, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14129, elementOrHash.elementID: 4462511104.6>
+          Other, 0x115e488c0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14129, elementOrHash.elementID: 4471852992.7>
+            Other, 0x115e48a00, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14129, elementOrHash.elementID: 4472330816.8>
+              Other, 0x115e48b40, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14129, elementOrHash.elementID: 4472934400.9>
+                Other, 0x115e48c80, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14129, elementOrHash.elementID: 4458546944.11>
+                  Other, 0x115e48dc0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14129, elementOrHash.elementID: 4462518272.197>
+                    Other, 0x115e48f00, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14129, elementOrHash.elementID: 4471868480.198>
+                      Other, 0x115e49040, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14129, elementOrHash.elementID: 4471868928.199>
+                        Other, 0x115e49180, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14129, elementOrHash.elementID: 4471950848.200>
+                          NavigationBar, 0x115e4af80, {{0.0, 62.0}, {402.0, 54.0}}, identifier: 'Günlük' <AX element pid: 14129, elementOrHash.elementID: 4473650176.201>
+                            Other, 0x115e4b0c0, {{20.0, 66.0}, {73.3, 36.0}}, label: 'Bugün' <AX element pid: 14129, elementOrHash.elementID: 4669379584.204>
+                              Other, 0x115e4b200, {{20.0, 66.0}, {73.3, 36.0}} <AX element pid: 14129, elementOrHash.elementID: 4471957568.209>
+                                Button, 0x115e4b340, {{20.0, 66.0}, {73.3, 36.0}}, label: 'Bugün', Disabled <AX element pid: 14129, elementOrHash.elementID: 4471957120.212>
+                            StaticText, 0x115e4b480, {{172.7, 73.7}, {56.3, 20.7}}, label: 'Günlük' <AX element pid: 14129, elementOrHash.elementID: 4659550336.205>
+                            Other, 0x115e4b5c0, {{346.0, 66.0}, {36.0, 36.0}}, identifier: 'gearshape', label: 'Ayarlar' <AX element pid: 14129, elementOrHash.elementID: 4669380864.206>
+                              Other, 0x115e4b700, {{346.0, 66.0}, {36.0, 36.0}} <AX element pid: 14129, elementOrHash.elementID: 4471958912.210>
+                                Button, 0x115e4b840, {{348.3, 66.0}, {31.3, 36.0}}, identifier: 'gearshape', label: 'Ayarlar' <AX element pid: 14129, elementOrHash.elementID: 4471958016.213>
+                          Other, 0x115e4b980, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14129, elementOrHash.elementID: 4471951296.202>
+                            Other, 0x104e135c0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14129, elementOrHash.elementID: 4471962496.207>
+                              Other, 0x104e13700, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14129, elementOrHash.elementID: 4659547648.211>
+                                Other, 0x104e13840, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14129, elementOrHash.elementID: 4411776896.214>
+                                  Button, 0x104e13980, {{12.0, 124.0}, {36.0, 36.0}}, identifier: 'chevron.left', label: 'Önceki hafta' <AX element pid: 14129, elementOrHash.elementID: 4471868032.215>
+                                  StaticText, 0x104e13ac0, {{107.0, 124.8}, {188.0, 18.0}}, label: '28 Ara 2026 – 3 Oca 2027' <AX element pid: 14129, elementOrHash.elementID: 4471867584.216>
+                                  StaticText, 0x104e13c00, {{177.3, 144.8}, {47.3, 14.3}}, label: 'Bu hafta' <AX element pid: 14129, elementOrHash.elementID: 4471867136.217>
+                                  Button, 0x104e13d40, {{354.0, 124.0}, {36.0, 36.0}}, identifier: 'chevron.right', label: 'Sonraki hafta' <AX element pid: 14129, elementOrHash.elementID: 4471866688.218>
+                                  Button, 0x104e13e80, {{19.0, 174.0}, {40.0, 70.3}}, label: '28 Aralık Pazartesi' <AX element pid: 14129, elementOrHash.elementID: 4471865344.219>
+                                    StaticText, 0x108464000, {{34.2, 185.0}, {9.7, 18.0}}, label: 'P' <AX element pid: 14129, elementOrHash.elementID: 4471866240.227>
+                                    StaticText, 0x108464140, {{31.8, 220.0}, {14.3, 13.3}}, label: '28' <AX element pid: 14129, elementOrHash.elementID: 4471865792.228>
+                                  Button, 0x108464280, {{73.0, 174.0}, {40.0, 70.3}}, label: '29 Aralık Salı' <AX element pid: 14129, elementOrHash.elementID: 4471944320.220>
+                                    StaticText, 0x1084643c0, {{88.0, 185.0}, {10.0, 18.0}}, label: 'S' <AX element pid: 14129, elementOrHash.elementID: 4471876544.229>
+                                    StaticText, 0x108464500, {{85.8, 220.0}, {14.3, 13.3}}, label: '29' <AX element pid: 14129, elementOrHash.elementID: 4471872512.230>
+                                  Button, 0x108464640, {{127.0, 174.0}, {40.0, 70.3}}, label: '30 Aralık Çarşamba, antrenman var' <AX element pid: 14129, elementOrHash.elementID: 4471941632.221>
+                                    StaticText, 0x108464780, {{141.5, 185.0}, {11.0, 18.0}}, label: 'Ç' <AX element pid: 14129, elementOrHash.elementID: 4471945216.231>
+                                    StaticText, 0x1084648c0, {{139.8, 220.0}, {14.3, 13.3}}, label: '30' <AX element pid: 14129, elementOrHash.elementID: 4471941184.232>
+                                  Button, 0x108464a00, {{181.0, 174.0}, {40.0, 70.3}}, label: '31 Aralık Perşembe' <AX element pid: 14129, elementOrHash.elementID: 4471945664.222>
+                                    StaticText, 0x108464b40, {{196.2, 185.0}, {9.7, 18.0}}, label: 'P' <AX element pid: 14129, elementOrHash.elementID: 4471943424.233>
+                                    StaticText, 0x108464c80, {{193.8, 220.0}, {14.3, 13.3}}, label: '31' <AX element pid: 14129, elementOrHash.elementID: 4471942080.234>
+                                  Button, 0x108464dc0, {{235.0, 174.0}, {40.0, 70.3}}, label: '1 Ocak Cuma' <AX element pid: 14129, elementOrHash.elementID: 4471905728.223>
+                                    StaticText, 0x108464f00, {{249.5, 185.0}, {11.0, 18.0}}, label: 'C' <AX element pid: 14129, elementOrHash.elementID: 4471942976.235>
+                                    StaticText, 0x108465040, {{251.3, 220.0}, {7.3, 13.3}}, label: '1' <AX element pid: 14129, elementOrHash.elementID: 4471946560.236>
+                                  Button, 0x108465180, {{289.0, 174.0}, {40.0, 70.3}}, label: '2 Ocak Cumartesi' <AX element pid: 14129, elementOrHash.elementID: 4471912448.224>
+                                    StaticText, 0x1084652c0, {{303.5, 185.0}, {11.0, 18.0}}, label: 'C' <AX element pid: 14129, elementOrHash.elementID: 4471909312.237>
+                                    StaticText, 0x108465400, {{305.3, 220.0}, {7.3, 13.3}}, label: '2' <AX element pid: 14129, elementOrHash.elementID: 4471910208.238>
+                                  Button, 0x108465540, {{343.0, 174.0}, {40.0, 70.3}}, label: '3 Ocak Pazar' <AX element pid: 14129, elementOrHash.elementID: 4411771072.225>
+                                    StaticText, 0x108465680, {{358.2, 185.0}, {9.7, 18.0}}, label: 'P' <AX element pid: 14129, elementOrHash.elementID: 4411745920.239>
+                                    StaticText, 0x1084657c0, {{359.3, 220.0}, {7.3, 13.3}}, label: '3' <AX element pid: 14129, elementOrHash.elementID: 4411773760.240>
+                                  CollectionView, 0x108465900, {{0.0, 257.3}, {402.0, 616.7}} <AX element pid: 14129, elementOrHash.elementID: 4479294464.226>
+                                    Other, 0x108465a40, {{-16.0, -263.0}, {434.0, 575.0}} <AX element pid: 14129, elementOrHash.elementID: 4735308288.250>
+                                    Cell, 0x108465b80, {{16.0, 214.3}, {370.0, 52.0}} <AX element pid: 14129, elementOrHash.elementID: 4743410176.669>
+                                      Other, 0x108465cc0, {{16.0, 214.3}, {370.0, 52.0}} <AX element pid: 14129, elementOrHash.elementID: 4760647168.674>
+                                        Other, 0x108465e00, {{16.0, 214.3}, {370.0, 52.0}} <AX element pid: 14129, elementOrHash.elementID: 4761529728.684>
+                                          Other, 0x108465f40, {{16.0, 214.3}, {370.0, 52.0}} <AX element pid: 14129, elementOrHash.elementID: 4458628864.692>
+                                      Other, 0x108466080, {{16.0, 214.3}, {370.0, 52.0}} <AX element pid: 14129, elementOrHash.elementID: 4761500992.675>
+                                        Other, 0x1084661c0, {{16.0, 214.3}, {370.0, 52.0}} <AX element pid: 14129, elementOrHash.elementID: 4734460928.685>
+                                          Other, 0x108466300, {{16.0, 214.3}, {370.0, 52.0}} <AX element pid: 14129, elementOrHash.elementID: 4761429632.693>
+                                            Button, 0x108466440, {{16.0, 214.3}, {370.0, 52.0}}, label: 'Grafikleri karşılaştır' <AX element pid: 14129, elementOrHash.elementID: 4761430080.700>
+                                              Image, 0x108466580, {{32.7, 230.3}, {23.0, 20.0}}, identifier: 'chart.xyaxis.line', label: 'chart.xyaxis.line' <AX element pid: 14129, elementOrHash.elementID: 4472228928.711>
+                                              StaticText, 0x1084666c0, {{32.7, 230.2}, {184.7, 20.3}}, label: 'Grafikleri karşılaştır' <AX element pid: 14129, elementOrHash.elementID: 4410877120.712>
+                                    Other, 0x108466800, {{0.0, 257.3}, {402.0, 616.7}} <AX element pid: 14129, elementOrHash.elementID: 4471953984.242>
+                                      Other, 0x108466940, {{0.0, 726.2}, {402.0, 147.8}} <AX element pid: 14129, elementOrHash.elementID: 4472109952.260>
+                                    Other, 0x108466a80, {{0.0, 257.3}, {402.0, 616.7}} <AX element pid: 14129, elementOrHash.elementID: 4471953536.243>
+                                      Other, 0x108466bc0, {{0.0, 726.2}, {402.0, 147.8}} <AX element pid: 14129, elementOrHash.elementID: 4741481088.261>
+                                        Image, 0x108466d00, {{-120.0, 731.0}, {642.0, 286.0}}, identifier: 'AdditionalDimmingOverlay' <AX element pid: 14129, elementOrHash.elementID: 4741466624.281>
+                                        Other, 0x108466e40, {{0.0, 726.2}, {402.0, 147.8}} <AX element pid: 14129, elementOrHash.elementID: 4739668736.282>
+                                          Other, 0x108466f80, {{0.0, 726.2}, {402.0, 147.8}} <AX element pid: 14129, elementOrHash.elementID: 4472110400.300>
+                                        Other, 0x1084670c0, {{0.0, 726.2}, {402.0, 147.8}} <AX element pid: 14129, elementOrHash.elementID: 4741481728.283>
+                                          Other, 0x108467200, {{0.0, 726.2}, {402.0, 147.8}} <AX element pid: 14129, elementOrHash.elementID: 4471955328.301>
+                                          Other, 0x108467340, {{0.0, 726.2}, {402.0, 147.8}} <AX element pid: 14129, elementOrHash.elementID: 4472177536.302>
+                                    Cell, 0x108467480, {{16.0, 266.3}, {370.0, 45.7}} <AX element pid: 14129, elementOrHash.elementID: 4743403776.670>
+                                      Other, 0x1084675c0, {{16.0, 266.3}, {370.0, 45.7}} <AX element pid: 14129, elementOrHash.elementID: 4734670848.676>
+                                      Other, 0x108467700, {{16.0, 266.3}, {370.0, 45.7}} <AX element pid: 14129, elementOrHash.elementID: 4472302528.677>
+                                        Other, 0x108467840, {{16.0, 266.3}, {370.0, 45.7}} <AX element pid: 14129, elementOrHash.elementID: 4659745280.686>
+                                          Other, 0x108467980, {{16.0, 266.3}, {370.0, 45.7}} <AX element pid: 14129, elementOrHash.elementID: 4761430528.694>
+                                            StaticText, 0x108467ac0, {{16.0, 266.3}, {370.0, 45.7}}, label: 'Grafiği görmek ve bölge bağlamak için ölçünün adına dokun.' <AX element pid: 14129, elementOrHash.elementID: 4761430976.701>
+                                    Other, 0x108467c00, {{-16.0, 312.0}, {434.0, 296.0}} <AX element pid: 14129, elementOrHash.elementID: 4735306240.241>
+                                    Cell, 0x108467d40, {{16.0, 312.0}, {370.0, 40.3}} <AX element pid: 14129, elementOrHash.elementID: 4734068736.246>
+                                      Other, 0x108467e80, {{16.0, 312.0}, {370.0, 40.3}} <AX element pid: 14129, elementOrHash.elementID: 4735304192.264>
+                                      Other, 0x108494000, {{16.0, 312.0}, {370.0, 40.3}} <AX element pid: 14129, elementOrHash.elementID: 4472045568.265>
+                                        Other, 0x108494140, {{16.0, 312.0}, {370.0, 40.3}} <AX element pid: 14129, elementOrHash.elementID: 4734457856.286>
+                                          Other, 0x108494280, {{16.0, 312.0}, {370.0, 40.3}} <AX element pid: 14129, elementOrHash.elementID: 4471863744.305>
+                                            StaticText, 0x1084943c0, {{16.0, 312.0}, {370.0, 40.3}}, label: 'Günlük Not' <AX element pid: 14129, elementOrHash.elementID: 4472306112.702>
+                                    Cell, 0x108494500, {{16.0, 352.3}, {370.0, 210.0}} <AX element pid: 14129, elementOrHash.elementID: 4743411456.671>
+                                      Other, 0x108494640, {{16.0, 352.3}, {370.0, 210.0}} <AX element pid: 14129, elementOrHash.elementID: 4760643072.678>
+                                        Other, 0x108494780, {{16.0, 352.3}, {370.0, 210.0}} <AX element pid: 14129, elementOrHash.elementID: 4761530624.687>
+                                          Other, 0x1084948c0, {{16.0, 352.3}, {370.0, 210.0}} <AX element pid: 14129, elementOrHash.elementID: 4761431424.695>
+                                      Other, 0x108494a00, {{16.0, 352.3}, {370.0, 210.0}} <AX element pid: 14129, elementOrHash.elementID: 4472302080.679>
+                                        Other, 0x108494b40, {{16.0, 352.3}, {370.0, 210.0}} <AX element pid: 14129, elementOrHash.elementID: 4734465536.688>
+                                          Other, 0x108494c80, {{16.0, 352.3}, {370.0, 210.0}} <AX element pid: 14129, elementOrHash.elementID: 4761435008.696>
+                                            StaticText, 0x108494dc0, {{37.0, 375.3}, {263.7, 42.3}}, label: 'Bugün nasıl hissettin? Antrenman, beslenme, uyku… aklına ne gelirse.' <AX element pid: 14129, elementOrHash.elementID: 4761431872.703>
+                                            TextView, 0x108494f00, {{32.0, 367.3}, {338.0, 180.0}} <AX element pid: 14129, elementOrHash.elementID: 4471549952.704>
+                                              Other, 0x108495040, {{337.0, 377.3}, {30.0, 160.0}}, label: 'Vertical scroll bar, 1 page', value: 0% <AX element pid: 14129, elementOrHash.elementID: 4760644608.713>
+                                                Other, 0x108495180, {{364.0, 522.3}, {3.0, 12.0}} <AX element pid: 14129, elementOrHash.elementID: 4761500096.718>
+                                    Cell, 0x1084952c0, {{16.0, 562.3}, {370.0, 45.7}} <AX element pid: 14129, elementOrHash.elementID: 4743405056.672>
+                                      Other, 0x108495400, {{16.0, 562.3}, {370.0, 45.7}} <AX element pid: 14129, elementOrHash.elementID: 4670511104.680>
+                                      Other, 0x108495540, {{16.0, 562.3}, {370.0, 45.7}} <AX element pid: 14129, elementOrHash.elementID: 4472304320.681>
+                                        Other, 0x108495680, {{16.0, 562.3}, {370.0, 45.7}} <AX element pid: 14129, elementOrHash.elementID: 4659743744.689>
+                                          Other, 0x1084957c0, {{16.0, 562.3}, {370.0, 45.7}} <AX element pid: 14129, elementOrHash.elementID: 4761433664.697>
+                                            StaticText, 0x108495900, {{16.0, 562.3}, {370.0, 45.7}}, label: 'Not ve kilo otomatik kaydedilir; ikisi de isteğe bağlı, birini girmeden diğerini kaydedebilirsin.' <AX element pid: 14129, elementOrHash.elementID: 4761434560.705>
+                                    Other, 0x108495a40, {{-16.0, 608.0}, {434.0, 1600.7}} <AX element pid: 14129, elementOrHash.elementID: 4735306752.245>
+                                    Cell, 0x108495b80, {{16.0, 608.0}, {370.0, 40.3}} <AX element pid: 14129, elementOrHash.elementID: 4734070016.251>
+                                      Other, 0x108495cc0, {{16.0, 608.0}, {370.0, 40.3}} <AX element pid: 14129, elementOrHash.elementID: 4735305216.270>
+                                      Other, 0x108495e00, {{16.0, 608.0}, {370.0, 40.3}} <AX element pid: 14129, elementOrHash.elementID: 4472049600.271>
+                                        Other, 0x108495f40, {{16.0, 608.0}, {370.0, 40.3}} <AX element pid: 14129, elementOrHash.elementID: 4734459392.291>
+                                          Other, 0x108496080, {{16.0, 608.0}, {370.0, 40.3}} <AX element pid: 14129, elementOrHash.elementID: 4458642752.310>
+                                            StaticText, 0x1084961c0, {{16.0, 608.0}, {370.0, 40.3}}, label: 'Kilo Trendi' <AX element pid: 14129, elementOrHash.elementID: 4472303424.706>
+                                    Cell, 0x108496300, {{16.0, 648.3}, {370.0, 307.0}} <AX element pid: 14129, elementOrHash.elementID: 4743401216.673>
+                                      Other, 0x108496440, {{16.0, 648.3}, {370.0, 307.0}} <AX element pid: 14129, elementOrHash.elementID: 4777601024.682>
+                                        Other, 0x108496580, {{16.0, 648.3}, {370.0, 307.0}} <AX element pid: 14129, elementOrHash.elementID: 4780741888.690>
+                                          Other, 0x1084966c0, {{16.0, 648.3}, {370.0, 307.0}} <AX element pid: 14129, elementOrHash.elementID: 4761434112.698>
+                                      Other, 0x108496800, {{16.0, 648.3}, {370.0, 307.0}} <AX element pid: 14129, elementOrHash.elementID: 4799657088.683>
+                                        Other, 0x108496940, {{16.0, 648.3}, {370.0, 307.0}} <AX element pid: 14129, elementOrHash.elementID: 4779652608.691>
+                                          Other, 0x108496a80, {{16.0, 648.3}, {370.0, 307.0}} <AX element pid: 14129, elementOrHash.elementID: 4799643648.699>
+                                            ScrollView, 0x108496bc0, {{32.0, 671.3}, {319.0, 200.3}}, identifier: 'zoomableChart' <AX element pid: 14129, elementOrHash.elementID: 4795993088.707>
+                                              Other, 0x108496d00, {{-261.3, 671.3}, {612.3, 200.3}} <AX element pid: 14129, elementOrHash.elementID: 4777593856.714>
+                                                Other, 0x108496e40, {{-261.3, 671.3}, {612.3, 182.0}} <AX element pid: 14129, elementOrHash.elementID: 4799658432.719>
+                                                Other, 0x108496f80, {{-261.3, 671.3}, {612.3, 182.0}} <AX element pid: 14129, elementOrHash.elementID: 4472260800.720>
+                                                  Other, 0x1084970c0, {{-277.6, 671.3}, {49.6, 182.0}}, label: '12 Tem 2026 - 26 Tem 2026', value: 78.4 - 78.4, 2 değer <AX element pid: 14129, elementOrHash.elementID: 4761432768.721>
+                                                  Other, 0x108497200, {{-228.0, 671.3}, {49.6, 182.0}}, label: '26 Tem 2026 - 9 Ağu 2026', value: 78.05 - 78.6, düze... <AX element pid: 14129, elementOrHash.elementID: 4761433216.722>
+                                                  Other, 0x108497340, {{-178.4, 671.3}, {49.6, 182.0}}, label: '9 Ağu 2026 - 23 Ağu 2026', value: 78.25 ile başlıyor... <AX element pid: 14129, elementOrHash.elementID: 4761435456.723>
+                                                  Other, 0x108497480, {{-128.8, 671.3}, {49.6, 182.0}}, label: '23 Ağu 2026 - 6 Eyl 2026', value: 78.8 ile başlıyor,... <AX element pid: 14129, elementOrHash.elementID: 4761429184.724>
+                                                  Other, 0x1084975c0, {{-79.1, 671.3}, {49.6, 182.0}}, label: '6 Eyl 2026 - 20 Eyl 2026', value: 79 ile başlıyor, 7... <AX element pid: 14129, elementOrHash.elementID: 4761485312.725>
+                                                  Other, 0x108497700, {{-29.5, 671.3}, {49.6, 182.0}}, label: '20 Eyl 2026 - 4 Eki 2026', value: 78.75 - 79.3, düze... <AX element pid: 14129, elementOrHash.elementID: 4761485760.726>
+                                                  Other, 0x108497840, {{20.1, 671.3}, {49.6, 182.0}}, label: '4 Eki 2026 - 18 Eki 2026', value: 78.95 ile başlıyor... <AX element pid: 14129, elementOrHash.elementID: 4412291520.727>
+                                                  Other, 0x108497980, {{69.7, 671.3}, {49.6, 182.0}}, label: '18 Eki 2026 - 1 Kas 2026', value: 79.5 ile başlıyor,... <AX element pid: 14129, elementOrHash.elementID: 4471864192.728>
+                                                  Other, 0x108497ac0, {{119.3, 671.3}, {49.6, 182.0}}, label: '1 Kas 2026 - 15 Kas 2026', value: 79.7 ile başlıyor,... <AX element pid: 14129, elementOrHash.elementID: 4471853440.729>
+                                                  Other, 0x108497c00, {{169.0, 671.3}, {49.6, 182.0}}, label: '15 Kas 2026 - 29 Kas 2026', value: 79.45 - 80, düzens... <AX element pid: 14129, elementOrHash.elementID: 4471854336.730>
+                                                  Other, 0x108497d40, {{218.6, 671.3}, {49.6, 182.0}}, label: '29 Kas 2026 - 13 Ara 2026', value: 79.65 ile başlıyor... <AX element pid: 14129, elementOrHash.elementID: 4471854784.731>
+                                                  Other, 0x108497e80, {{268.2, 671.3}, {49.6, 182.0}}, label: '13 Ara 2026 - 27 Ara 2026', value: 80.2 ile başlıyor,... <AX element pid: 14129, elementOrHash.elementID: 4471864640.732>
+                                                  Other, 0x1084a8000, {{317.8, 671.3}, {49.6, 182.0}}, label: '27 Ara 2026 - 10 Oca 2027', value: 80.4 - 80.4, 2 değer <AX element pid: 14129, elementOrHash.elementID: 4472261248.733>
+                                            StaticText, 0x1084a8140, {{32.0, 881.5}, {338.0, 14.3}}, label: 'Vücut ağırlığı, 80,4 kg, 30 Ara' <AX element pid: 14129, elementOrHash.elementID: 4799644992.708>
+                                              StaticText, 0x1084a8280, {{49.0, 881.5}, {74.0, 14.3}}, label: 'Vücut ağırlığı' <AX element pid: 14129, elementOrHash.elementID: 4799646336.715>
+                                              StaticText, 0x1084a83c0, {{279.0, 881.5}, {45.0, 14.3}}, label: '80,4 kg' <AX element pid: 14129, elementOrHash.elementID: 4799645888.716>
+                                              StaticText, 0x1084a8500, {{332.0, 881.5}, {38.0, 14.3}}, label: '30 Ara' <AX element pid: 14129, elementOrHash.elementID: 4799645440.717>
+                                            StaticText, 0x1084a8640, {{32.0, 905.8}, {245.3, 26.3}}, label: 'İki parmakla yakınlaştır, yana kaydır, değer için basılı tut.' <AX element pid: 14129, elementOrHash.elementID: 4799644544.709>
+                                            Button, 0x1084a8780, {{337.0, 912.0}, {33.0, 14.3}}, label: 'Tüm kayıtları göster' <AX element pid: 14129, elementOrHash.elementID: 4799644096.710>
+                                    Other, 0x1084a88c0, {{369.0, 285.3}, {30.0, 505.7}}, label: 'Vertical scroll bar, 3 pages', value: 81% <AX element pid: 14129, elementOrHash.elementID: 4670515200.259>
+                                      Other, 0x1084a8a00, {{396.0, 539.0}, {3.0, 191.7}} <AX element pid: 14129, elementOrHash.elementID: 4471980032.280>
+                                    Other, 0x1084a8b40, {{369.0, 285.3}, {30.0, 505.7}}, label: 'Vertical scroll bar, 3 pages', value: 81% <AX element pid: 14129, elementOrHash.elementID: 4670515200.259>
+                                      Other, 0x1084a8c80, {{396.0, 539.0}, {3.0, 191.7}} <AX element pid: 14129, elementOrHash.elementID: 4471980032.280>
+                          Other, 0x1084a8dc0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14129, elementOrHash.elementID: 4656872960.203>
+                            Other, 0x1084a8f00, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14129, elementOrHash.elementID: 4668318208.208>
+              Other, 0x1084a9040, {{0.0, 791.0}, {402.0, 83.0}} <AX element pid: 14129, elementOrHash.elementID: 4472331264.10>
+                Other, 0x1084a9180, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14129, elementOrHash.elementID: 4472337984.12>
+                  TabBar, 0x1084a92c0, {{0.0, 791.0}, {402.0, 83.0}}, label: 'Tab Bar' <AX element pid: 14129, elementOrHash.elementID: 4472358144.15>
+                    Other, 0x1084a9400, {{27.0, 791.0}, {348.0, 62.0}} <AX element pid: 14129, elementOrHash.elementID: 4472331712.18>
+                      Other, 0x1084a9540, {{27.0, 791.0}, {118.7, 54.0}} <AX element pid: 14129, elementOrHash.elementID: 4458548736.21>
+                      Other, 0x1084a9680, {{27.0, 791.0}, {348.0, 62.0}} <AX element pid: 14129, elementOrHash.elementID: 4472332160.22>
+                        Button, 0x1084a97c0, {{31.0, 795.0}, {118.7, 54.0}}, identifier: 'camera', label: 'Fotoğraflar' <AX element pid: 14129, elementOrHash.elementID: 4462482432.27>
+                          Image, 0x1084a9900, {{73.0, 801.7}, {34.0, 25.7}}, identifier: 'camera.fill', label: 'camera' <AX element pid: 14129, elementOrHash.elementID: 4472934912.36>
+                        Button, 0x1084a9a40, {{141.7, 795.0}, {118.7, 54.0}}, identifier: 'dumbbell', label: 'Antrenmanlarım' <AX element pid: 14129, elementOrHash.elementID: 4462484992.28>
+                          Image, 0x1084a9b80, {{183.7, 804.3}, {35.0, 21.0}}, identifier: 'dumbbell.fill', label: 'dumbbell.fill' <AX element pid: 14129, elementOrHash.elementID: 4472936448.37>
+                        Button, 0x1084a9cc0, {{252.3, 795.0}, {118.7, 54.0}}, identifier: 'book', label: 'Günlük', Selected <AX element pid: 14129, elementOrHash.elementID: 4462487552.29>
+                          Image, 0x1084a9e00, {{295.3, 802.3}, {32.3, 25.0}}, identifier: 'book.fill', label: 'bookmark' <AX element pid: 14129, elementOrHash.elementID: 4472937472.38>
+                      Other, 0x1084a9f40, {{252.3, 795.0}, {118.7, 54.0}} <AX element pid: 14129, elementOrHash.elementID: 4472360064.23>
+                        Other, 0x1084aa080, {{252.3, 795.0}, {118.7, 54.0}} <AX element pid: 14129, elementOrHash.elementID: 4472333952.30>
+                          Other, 0x1084aa1c0, {{252.3, 795.0}, {118.7, 54.0}} <AX element pid: 14129, elementOrHash.elementID: 4472332608.39>
+                          Other, 0x1084aa300, {{252.3, 795.0}, {118.7, 54.0}} <AX element pid: 14129, elementOrHash.elementID: 4472334400.40>
+                            Other, 0x1084aa440, {{252.3, 795.0}, {118.7, 54.0}} <AX element pid: 14129, elementOrHash.elementID: 4472335744.48>
+                              Other, 0x1084aa580, {{252.3, 795.0}, {118.7, 54.0}} <AX element pid: 14129, elementOrHash.elementID: 4472336192.54>
+                                Other, 0x1084aa6c0, {{252.3, 795.0}, {118.7, 54.0}} <AX element pid: 14129, elementOrHash.elementID: 4472336640.60>
+                              Other, 0x1084aa800, {{252.3, 795.0}, {118.7, 54.0}} <AX element pid: 14129, elementOrHash.elementID: 4472334848.55>
+                            Other, 0x1084aa940, {{252.3, 795.0}, {118.7, 54.0}} <AX element pid: 14129, elementOrHash.elementID: 4472335296.49>
+                Other, 0x1084aaa80, {{0.0, 791.0}, {402.0, 83.0}} <AX element pid: 14129, elementOrHash.elementID: 4472932864.13>
+                  Other, 0x1084aabc0, {{0.0, 791.0}, {402.0, 83.0}} <AX element pid: 14129, elementOrHash.elementID: 4462531840.16>
+                    Other, 0x1084aad00, {{0.0, 791.0}, {402.0, 83.0}} <AX element pid: 14129, elementOrHash.elementID: 4458550080.19>
+                      Other, 0x1084aae40, {{0.0, 791.0}, {402.0, 83.0}} <AX element pid: 14129, elementOrHash.elementID: 4458552320.24>
+                        Other, 0x1084aaf80, {{0.0, 791.0}, {402.0, 83.0}} <AX element pid: 14129, elementOrHash.elementID: 4472939520.31>
+                          Other, 0x1084ab0c0, {{0.0, 791.0}, {402.0, 83.0}} <AX element pid: 14129, elementOrHash.elementID: 4458555904.41>
+                      Other, 0x1084ab200, {{0.0, 791.0}, {402.0, 83.0}} <AX element pid: 14129, elementOrHash.elementID: 4472940032.25>
+                        Other, 0x1084ab340, {{0.0, 791.0}, {402.0, 83.0}} <AX element pid: 14129, elementOrHash.elementID: 4458556800.32>
+  Window, 0x1084ab480, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14129, elementOrHash.elementID: 4743397376.361>
+    Other, 0x1084ab5c0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14129, elementOrHash.elementID: 4472258560.363>
+      Other, 0x1084ab700, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 14129, elementOrHash.elementID: 4472260352.365>

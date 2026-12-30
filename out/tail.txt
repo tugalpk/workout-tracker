@@ -1,0 +1,40 @@
+    t =    29.72s     Wait for com.tugalp.FitnessApp to idle
+    t =    29.72s     Find the "Kapat" Button
+    t =    29.81s     Check for interrupting elements affecting "Kapat" Button
+    t =    30.03s     Synthesize event
+    t =    30.34s     Wait for com.tugalp.FitnessApp to idle
+    t =    31.24s Tap Button (First Match)
+    t =    31.24s     Wait for com.tugalp.FitnessApp to idle
+    t =    31.25s     Find the Button (First Match)
+    t =    31.44s     Check for interrupting elements affecting "Bölgeler. En uzun süredir çalışılmayan: Biceps" Button
+    t =    31.58s     Synthesize event
+    t =    31.91s     Wait for com.tugalp.FitnessApp to idle
+    t =    33.31s Added attachment named '24-bolgeler'
+    t =    33.31s Tap "Triceps" StaticText
+    t =    33.31s     Wait for com.tugalp.FitnessApp to idle
+    t =    33.32s     Find the "Triceps" StaticText
+    t =    33.80s     Check for interrupting elements affecting "Triceps" StaticText
+    t =    34.08s     Synthesize event
+    t =    34.39s     Wait for com.tugalp.FitnessApp to idle
+    t =    36.43s Added attachment named '25-triceps'
+    t =    36.43s Tear Down
+Test Case '-[FitnessAppUITests.Tests testOtherCharts]' passed (36.704 seconds).
+Test Suite 'Tests' failed at 2026-12-30 12:45:28.769.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 134.487 (134.490) seconds
+Test Suite 'FitnessAppUITests.xctest' failed at 2026-12-30 12:45:28.770.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 134.487 (134.492) seconds
+Test Suite 'All tests' failed at 2026-12-30 12:45:28.770.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 134.487 (134.493) seconds
+2026-12-30 12:46:20.321 xcodebuild[8426:29927] [MT] IDETestOperationsObserverDebug: 232.351 elapsed -- Testing started completed.
+2026-12-30 12:46:20.322 xcodebuild[8426:29927] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-30 12:46:20.322 xcodebuild[8426:29927] [MT] IDETestOperationsObserverDebug: 232.351 sec, +232.351 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/workout-tracker/workout-tracker/r.xcresult
+
+Failing tests:
+	Tests.testMeasurementsAndCharts()
+
+** TEST FAILED **
+
+Testing started
