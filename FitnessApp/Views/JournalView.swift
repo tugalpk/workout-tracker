@@ -34,6 +34,7 @@ private struct JournalDayEditor: View {
 
     @State private var noteText: String
     @State private var weightText: String
+    @State private var presentedMeasurement: MeasurementPresentation?
     @FocusState private var focusedField: FormField?
 
     init(date: Date, day: WorkoutDay?) {
@@ -115,7 +116,10 @@ private struct JournalDayEditor: View {
             }
             .listRowBackground(Theme.card)
 
-            MeasurementsSection(date: date, focus: $focusedField)
+            MeasurementsSection(date: date, focus: $focusedField) { presentation in
+                focusedField = nil
+                presentedMeasurement = presentation
+            }
 
             Section {
                 ZStack(alignment: .topLeading) {
@@ -160,6 +164,7 @@ private struct JournalDayEditor: View {
                 doneBar
             }
         }
+        .modifier(MeasurementPresenter(presented: $presentedMeasurement))
         // Yazmayı bıraktıktan kısa süre sonra kaydet.
         .task(id: noteText + "|" + weightText) {
             try? await Task.sleep(for: .milliseconds(700))

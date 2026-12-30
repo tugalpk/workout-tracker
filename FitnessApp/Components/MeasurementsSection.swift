@@ -3,35 +3,28 @@ import SwiftData
 
 /// Günlük sekmesinde kilonun altındaki ölçüler: her satırda ad, kalıcı not ve o günün değeri.
 struct MeasurementsSection: View {
-    @Environment(\.modelContext) private var modelContext
     @Query(sort: [SortDescriptor(\MeasurementType.sortOrder), SortDescriptor(\MeasurementType.name)])
     private var types: [MeasurementType]
 
     let date: Date
     var focus: FocusState<FormField?>.Binding
 
-    @State private var openedType: MeasurementType?
-    @State private var isComparing = false
-    @State private var isAdding = false
-    @State private var newName = ""
+    let onPresent: (MeasurementPresentation) -> Void
 
     var body: some View {
         Section {
             ForEach(types) { type in
                 MeasurementRow(type: type, date: date, focus: focus) {
-                    focus.wrappedValue = nil
-                    openedType = type
+                    onPresent(.detail(type))
                 }
             }
             Button {
-                newName = ""
-                isAdding = true
+                onPresent(.newType)
             } label: {
                 Label(L("Yeni ölçü ekle", "Add measurement"), systemImage: "plus")
             }
             Button {
-                focus.wrappedValue = nil
-                isComparing = true
+                onPresent(.comparison)
             } label: {
                 Label(L("Grafikleri karşılaştır", "Compare charts"), systemImage: "chart.xyaxis.line")
             }
@@ -41,21 +34,62 @@ struct MeasurementsSection: View {
             Text(L("Grafiği görmek ve bölge bağlamak için ölçünün adına dokun.", "Tap a measurement's name for its chart and linked muscles."))
         }
         .listRowBackground(Theme.card)
-        .alert(L("Yeni Ölçü", "New Measurement"), isPresented: $isAdding) {
-            TextField(L("Örn. Ön kol", "e.g. Forearm"), text: $newName)
-            Button(L("Vazgeç", "Cancel"), role: .cancel) {}
-            Button(L("Ekle", "Add")) {
-                MeasurementOperations.findOrCreate(named: newName, in: modelContext)
+    }
+}
+
+/// Ölçüler bölümünden açılan pencereler.
+enum MeasurementPresentation {
+    case detail(MeasurementType)
+    case comparison
+    case newType
+}
+
+/// Pencereleri listenin tamamına bağlar. `Section`'a bağlanan pencere her satıra ayrı ayrı
+/// uygulanır ve açılmaz.
+struct MeasurementPresenter: ViewModifier {
+    @Environment(\.modelContext) private var modelContext
+    @Binding var presented: MeasurementPresentation?
+    @State private var newName = ""
+
+    private var openedType: Binding<MeasurementType?> {
+        Binding(
+            get: { if case .detail(let type) = presented { return type } else { return nil } },
+            set: { if $0 == nil { presented = nil } }
+        )
+    }
+
+    private var isComparing: Binding<Bool> {
+        Binding(
+            get: { if case .comparison = presented { return true } else { return false } },
+            set: { if !$0 { presented = nil } }
+        )
+    }
+
+    private var isAdding: Binding<Bool> {
+        Binding(
+            get: { if case .newType = presented { return true } else { return false } },
+            set: { if !$0 { presented = nil } }
+        )
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .alert(L("Yeni Ölçü", "New Measurement"), isPresented: isAdding) {
+                TextField(L("Örn. Ön kol", "e.g. Forearm"), text: $newName)
+                Button(L("Vazgeç", "Cancel"), role: .cancel) { newName = "" }
+                Button(L("Ekle", "Add")) {
+                    MeasurementOperations.findOrCreate(named: newName, in: modelContext)
+                    newName = ""
+                }
             }
-        }
-        .sheet(item: $openedType) { type in
-            MeasurementSheet(type: type)
-                .presentationBackground(Theme.background)
-        }
-        .sheet(isPresented: $isComparing) {
-            ChartCompareSheet()
-                .presentationBackground(Theme.background)
-        }
+            .sheet(item: openedType) { type in
+                MeasurementSheet(type: type)
+                    .presentationBackground(Theme.background)
+            }
+            .sheet(isPresented: isComparing) {
+                ChartCompareSheet()
+                    .presentationBackground(Theme.background)
+            }
     }
 }
 

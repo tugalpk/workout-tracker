@@ -28,9 +28,9 @@ final class Tests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap(); field.typeText("36,8")
         shot("02-olcu-yazarken")
-        app.buttons["Bitti"].tap()
+        app.buttons["Bitti"].tap(); Thread.sleep(forTimeInterval: 1.5)
         app.buttons["Biceps"].firstMatch.tap()
-        shot("03-ayrinti")
+        XCTAssertTrue(app.navigationBars["Biceps"].waitForExistence(timeout: 5)); shot("03-ayrinti")
         app.swipeUp(velocity: .slow)
         shot("04-ayrinti-grafik")
         let before = chart.frame
