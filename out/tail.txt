@@ -1,0 +1,40 @@
+    t =    31.43s     Wait for com.tugalp.FitnessApp to idle
+    t =    32.46s Added attachment named '23-hareket-ilk-set-pinch'
+    t =    32.46s Tap "Kapat" Button
+    t =    32.46s     Wait for com.tugalp.FitnessApp to idle
+    t =    32.46s     Find the "Kapat" Button
+    t =    32.55s     Check for interrupting elements affecting "Kapat" Button
+    t =    32.74s     Synthesize event
+    t =    33.11s     Wait for com.tugalp.FitnessApp to idle
+    t =    34.05s Tap Button (First Match)
+    t =    34.05s     Wait for com.tugalp.FitnessApp to idle
+    t =    34.06s     Find the Button (First Match)
+    t =    34.28s     Check for interrupting elements affecting "Bölgeler. En uzun süredir çalışılmayan: Biceps" Button
+    t =    34.47s     Synthesize event
+    t =    34.78s     Wait for com.tugalp.FitnessApp to idle
+    t =    36.57s Added attachment named '24-bolgeler'
+    t =    36.57s Tap "Triceps" StaticText
+    t =    36.57s     Wait for com.tugalp.FitnessApp to idle
+    t =    36.58s     Find the "Triceps" StaticText
+    t =    37.28s     Check for interrupting elements affecting "Triceps" StaticText
+    t =    37.51s     Synthesize event
+    t =    37.84s     Wait for com.tugalp.FitnessApp to idle
+    t =    39.24s Added attachment named '25-triceps'
+    t =    39.24s Tear Down
+Test Case '-[FitnessAppUITests.Tests testOtherCharts]' passed (39.646 seconds).
+Test Suite 'Tests' passed at 2026-12-30 13:04:19.866.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 204.834 (204.839) seconds
+Test Suite 'FitnessAppUITests.xctest' passed at 2026-12-30 13:04:19.869.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 204.834 (204.842) seconds
+Test Suite 'All tests' passed at 2026-12-30 13:04:19.870.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 204.834 (204.844) seconds
+2026-12-30 13:04:21.818 xcodebuild[11632:37847] [MT] IDETestOperationsObserverDebug: 246.563 elapsed -- Testing started completed.
+2026-12-30 13:04:21.818 xcodebuild[11632:37847] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-30 13:04:21.818 xcodebuild[11632:37847] [MT] IDETestOperationsObserverDebug: 246.563 sec, +246.563 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/workout-tracker/workout-tracker/r.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
