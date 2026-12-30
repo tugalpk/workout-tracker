@@ -9,6 +9,7 @@ enum PreviewData {
         do {
             let container = try ModelContainer(
                 for: WorkoutDay.self, ExerciseEntry.self, SetEntry.self, ExerciseDefinition.self, ProgressPhoto.self, MuscleGroup.self,
+                MeasurementType.self, MeasurementEntry.self,
                 configurations: configuration
             )
             seed(into: container.mainContext)

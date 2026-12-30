@@ -152,6 +152,15 @@ enum Theme {
     /// Rekor kupası.
     static let trophy = Color.dynamic(light: 0xB7860B, dark: 0xF2C14E)
 
+    /// Üst üste çizilen grafiklerin renkleri. Sıra renk körlüğünde ayırt edilecek şekilde seçildi; değiştirme.
+    static let chartSeries: [Color] = [
+        Color.dynamic(light: 0x257DE0, dark: 0x338CED),
+        Color.dynamic(light: 0xF47230, dark: 0xE76624),
+        Color.dynamic(light: 0x00B894, dark: 0x00A888),
+        Color.dynamic(light: 0xF2A600, dark: 0xD28E05),
+        Color.dynamic(light: 0xEE7FAC, dark: 0xE24D8B)
+    ]
+
     /// Kullanıcının seçtiği vurgu rengi.
     static var accent: Color { ThemeSettings.shared.accentPreset.color }
 

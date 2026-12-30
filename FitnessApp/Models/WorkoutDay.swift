@@ -31,6 +31,9 @@ final class WorkoutDay {
     @Relationship(deleteRule: .cascade, inverse: \ProgressPhoto.day)
     var photos: [ProgressPhoto] = []
 
+    @Relationship(deleteRule: .cascade, inverse: \MeasurementEntry.day)
+    var measurements: [MeasurementEntry] = []
+
     init(
         date: Date,
         title: String = "",
@@ -69,7 +72,7 @@ extension WorkoutDay {
     }
 
     var hasJournal: Bool {
-        !journalNote.trimmed.isEmpty || bodyWeight != nil
+        !journalNote.trimmed.isEmpty || bodyWeight != nil || !measurements.isEmpty
     }
 
     var hasPhotos: Bool {

@@ -11,6 +11,7 @@ struct MuscleGroupSelectionView: View {
     private var groups: [MuscleGroup]
 
     let exerciseName: String
+    let question: String?
     let confirmTitle: String
     let onDone: ([MuscleGroup]) -> Void
 
@@ -21,10 +22,12 @@ struct MuscleGroupSelectionView: View {
     init(
         exerciseName: String,
         initiallySelected: [MuscleGroup],
+        question: String? = nil,
         confirmTitle: String = L("Kaydet", "Save"),
         onDone: @escaping ([MuscleGroup]) -> Void
     ) {
         self.exerciseName = exerciseName
+        self.question = question
         self.confirmTitle = confirmTitle
         self.onDone = onDone
         _selectedIDs = State(initialValue: Set(initiallySelected.map(\.id)))
@@ -61,7 +64,7 @@ struct MuscleGroupSelectionView: View {
                         }
                     }
                 } header: {
-                    Text(L("\(exerciseName) hangi bölgeyi çalıştırıyor?", "Which muscles does \(exerciseName) work?"))
+                    Text(question ?? L("\(exerciseName) hangi bölgeyi çalıştırıyor?", "Which muscles does \(exerciseName) work?"))
                         .textCase(nil)
                 } footer: {
                     Text(L("Birden fazla seçebilirsin. Kendi eklediğin bölgeleri sola kaydırarak silebilirsin.", "You can pick more than one. Swipe left to delete muscles you added."))

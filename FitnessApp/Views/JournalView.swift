@@ -1,9 +1,8 @@
 import SwiftUI
 import SwiftData
-import Charts
 
-/// Journal sekmesi: seçili güne ait serbest not ve vücut ağırlığı.
-/// İkisi de isteğe bağlıdır ve birbirinden bağımsız kaydedilir.
+/// Journal sekmesi: seçili güne ait serbest not, vücut ağırlığı ve ölçüler.
+/// Hepsi isteğe bağlıdır ve birbirinden bağımsız kaydedilir.
 struct JournalView: View {
     @Binding var selectedDate: Date
 
@@ -35,6 +34,7 @@ private struct JournalDayEditor: View {
 
     @State private var noteText: String
     @State private var weightText: String
+    @State private var presentedMeasurement: MeasurementPresentation?
     @FocusState private var focusedField: FormField?
 
     init(date: Date, day: WorkoutDay?) {
@@ -72,12 +72,9 @@ private struct JournalDayEditor: View {
         return weightEntries.last { $0.date < dayStart }
     }
 
-    /// Son 90 günün kilo kayıtları (grafik için).
-    private var trendPoints: [WeightPoint] {
-        let cutoff = DateHelpers.addingDays(-90, to: DateHelpers.startOfDay(.now))
-        return weightEntries
-            .filter { $0.date >= cutoff }
-            .map { WeightPoint(date: $0.date, weight: $0.weight) }
+    /// Tüm kilo kayıtları (grafik için).
+    private var trendPoints: [ChartPoint] {
+        weightEntries.map { ChartPoint(date: $0.date, value: $0.weight) }
     }
 
     // MARK: - Görünüm
@@ -119,6 +116,11 @@ private struct JournalDayEditor: View {
             }
             .listRowBackground(Theme.card)
 
+            MeasurementsSection(date: date, focus: $focusedField) { presentation in
+                focusedField = nil
+                presentedMeasurement = presentation
+            }
+
             Section {
                 ZStack(alignment: .topLeading) {
                     if noteText.isEmpty {
@@ -139,7 +141,7 @@ private struct JournalDayEditor: View {
             } header: {
                 Text(L("Günlük Not", "Journal Note")).textCase(nil)
             } footer: {
-                Text(L("Not ve kilo otomatik kaydedilir; ikisi de isteğe bağlı, birini girmeden diğerini kaydedebilirsin.", "Notes and weight save automatically. Both are optional; you can save one without the other."))
+                Text(L("Not, kilo ve ölçüler otomatik kaydedilir. Hepsi isteğe bağlı; istediğini boş bırakabilirsin.", "Notes, weight and measurements save automatically. All are optional; leave any of them empty."))
             }
             .listRowBackground(Theme.card)
 
@@ -147,7 +149,7 @@ private struct JournalDayEditor: View {
                 Section {
                     trendChart
                 } header: {
-                    Text(L("Kilo Trendi · Son 90 gün", "Weight Trend · Last 90 days")).textCase(nil)
+                    Text(L("Kilo Trendi", "Weight Trend")).textCase(nil)
                 }
                 .listRowBackground(Theme.card)
             }
@@ -162,6 +164,7 @@ private struct JournalDayEditor: View {
                 doneBar
             }
         }
+        .modifier(MeasurementPresenter(presented: $presentedMeasurement))
         // Yazmayı bıraktıktan kısa süre sonra kaydet.
         .task(id: noteText + "|" + weightText) {
             try? await Task.sleep(for: .milliseconds(700))
@@ -236,25 +239,19 @@ private struct JournalDayEditor: View {
     }
 
     private var trendChart: some View {
-        Chart {
-            ForEach(trendPoints) { point in
-                LineMark(
-                    x: .value("Tarih", point.date, unit: .day),
-                    y: .value("kg", point.weight)
+        ZoomableChart(
+            series: [
+                ChartSeries(
+                    id: ChartSource.bodyWeight.id,
+                    name: ChartSource.bodyWeight.title,
+                    unit: ChartSource.bodyWeight.unit,
+                    color: Theme.accent,
+                    symbol: .circle,
+                    points: trendPoints
                 )
-                .foregroundStyle(Theme.accent)
-                .interpolationMethod(.monotone)
-
-                PointMark(
-                    x: .value("Tarih", point.date, unit: .day),
-                    y: .value("kg", point.weight)
-                )
-                .foregroundStyle(Theme.accent)
-                .symbolSize(DateHelpers.isSameDay(point.date, date) ? 80 : 24)
-            }
-        }
-        .chartYScale(domain: .automatic(includesZero: false))
-        .frame(height: 170)
+            ],
+            highlightedDate: date
+        )
         .padding(.vertical, 8)
     }
 
@@ -269,10 +266,4 @@ private struct JournalDayEditor: View {
         }
         DayOperations.updateJournal(on: date, note: noteText, bodyWeight: weight, in: modelContext)
     }
-}
-
-private struct WeightPoint: Identifiable {
-    let date: Date
-    let weight: Double
-    var id: Date { date }
 }

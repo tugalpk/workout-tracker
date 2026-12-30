@@ -44,6 +44,7 @@ struct MainTabView: View {
             // Önceki sürümde girilen hareketleri kütüphaneye bağlar (tek seferlik geçiş).
             LibraryOperations.linkOrphanEntries(in: modelContext)
             MuscleOperations.seedBuiltInsIfNeeded(in: modelContext)
+            MeasurementOperations.seedBuiltInsIfNeeded(in: modelContext)
         }
         .onChange(of: scenePhase) { _, phase in
             // Uygulamadan çıkarken bölge hatırlatmasını güncel verilere göre yeniden planla.
