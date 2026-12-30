@@ -30,6 +30,8 @@ struct ZoomableChart: View {
     @State private var scrollStart: Date
     @State private var pinchOrigin: (start: Date, length: TimeInterval)?
     @State private var selectedDate: Date?
+    /// Çizim alanının, dikey eksen yazıları hariç yatay yeri.
+    @State private var plotFrame: CGRect = .zero
 
     private struct PlottedSeries: Identifiable {
         let series: ChartSeries
@@ -63,7 +65,7 @@ struct ZoomableChart: View {
     private var length: TimeInterval { window.clampedLength(visibleLength) }
     private var isZoomedIn: Bool { length < window.totalLength - 1 }
 
-    /// Basılı tutulan yere en yakın kayıt günü.
+    /// Dokunulan yere en yakın kayıt günü.
     private var snappedDate: Date? {
         guard let selectedDate else { return nil }
         return ChartMath.nearest(to: selectedDate, in: series.flatMap(\.points))?.date
@@ -74,6 +76,7 @@ struct ZoomableChart: View {
             chart
             legend
             hint
+            Text(verbatim: "plot \(plotFrame) start \(scrollStart.formatted()) len \(length/86400) sel \(selectedDate?.formatted() ?? "-")").font(.caption2)
         }
         .onChange(of: window) { old, new in
             // Yeni kayıt eklenince sona git; yalnızca seri açılıp kapandıysa bakılan yerde kal.
@@ -110,10 +113,17 @@ struct ZoomableChart: View {
         .chartScrollableAxes(.horizontal)
         .chartXVisibleDomain(length: length)
         .chartScrollPosition(x: $scrollStart)
-        .chartXSelection(value: $selectedDate)
+        .chartBackground { proxy in
+            GeometryReader { geometry in
+                let frame = proxy.plotFrame.map { geometry[$0] } ?? .zero
+                Color.clear
+                    .onChange(of: frame, initial: true) { _, newFrame in plotFrame = newFrame }
+            }
+        }
         .frame(height: 200)
         .contentShape(Rectangle())
         .simultaneousGesture(pinch)
+        .simultaneousGesture(tap)
         .accessibilityIdentifier("zoomableChart")
     }
 
@@ -189,6 +199,18 @@ struct ZoomableChart: View {
 
     // MARK: - Hareketler
 
+    /// Dokunulan güne en yakın kaydı seçer; seçili kayda yeniden dokunmak seçimi kaldırır.
+    private var tap: some Gesture {
+        SpatialTapGesture()
+            .onEnded { value in
+                guard plotFrame.width > 0 else { return }
+                let fraction = (value.location.x - plotFrame.minX) / plotFrame.width
+                let date = scrollStart.addingTimeInterval(length * min(max(fraction, 0), 1))
+                let nearest = ChartMath.nearest(to: date, in: series.flatMap(\.points))?.date
+                selectedDate = nearest == snappedDate ? nil : nearest
+            }
+    }
+
     private var pinch: some Gesture {
         MagnifyGesture(minimumScaleDelta: 0.01)
             .onChanged { value in
@@ -255,7 +277,7 @@ struct ZoomableChart: View {
 
     private var hint: some View {
         HStack(spacing: 8) {
-            Text(L("İki parmakla yakınlaştır, yana kaydır, değer için basılı tut.", "Pinch to zoom, swipe sideways, hold for values."))
+            Text(L("İki parmakla yakınlaştır, yana kaydır, değer için dokun.", "Pinch to zoom, swipe sideways, tap for values."))
                 .font(.caption2)
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)

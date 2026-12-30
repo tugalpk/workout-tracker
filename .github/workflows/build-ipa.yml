@@ -38,7 +38,7 @@ jobs:
               for a in t['attachments']:
                   shutil.copy('att/'+a['exportedFileName'],'out/'+a['suggestedHumanReadableName'].split('_')[0]+os.path.splitext(a['exportedFileName'])[1])
           P
-          for f in out/*.png out/*.heic; do [ -f "$f" ] && sips -Z 1300 -s format jpeg "$f" --out "${f%.*}.jpg" && rm "$f"; done
+          for f in out/*.png out/*.heic; do [ -f "$f" ] && sips -Z 1300 -s format jpeg "$f" --out "${f%.*}.jpg" && rm "$f"; done; true
       - name: Push results
         if: always()
         run: |
