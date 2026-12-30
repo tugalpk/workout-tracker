@@ -11,7 +11,8 @@ struct FitnessApp: App {
     init() {
         do {
             modelContainer = try ModelContainer(
-                for: WorkoutDay.self, ExerciseEntry.self, SetEntry.self, ExerciseDefinition.self, ProgressPhoto.self, MuscleGroup.self
+                for: WorkoutDay.self, ExerciseEntry.self, SetEntry.self, ExerciseDefinition.self, ProgressPhoto.self, MuscleGroup.self,
+                MeasurementType.self, MeasurementEntry.self
             )
         } catch {
             fatalError("SwiftData ModelContainer oluşturulamadı: \(error)")

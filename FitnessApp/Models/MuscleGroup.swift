@@ -15,6 +15,10 @@ final class MuscleGroup {
     @Relationship(deleteRule: .nullify, inverse: \ExerciseDefinition.muscleGroups)
     var exercises: [ExerciseDefinition] = []
 
+    /// Bu bölgeye bağlanan vücut ölçüleri.
+    @Relationship(deleteRule: .nullify, inverse: \MeasurementType.muscleGroups)
+    var measurementTypes: [MeasurementType] = []
+
     init(name: String, isBuiltIn: Bool = false, sortOrder: Int = 0) {
         self.id = UUID()
         self.name = name

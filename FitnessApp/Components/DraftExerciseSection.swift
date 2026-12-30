@@ -11,6 +11,8 @@ enum FormField: Hashable {
     case setReps
     case bodyWeight
     case journalNote
+    case measurement(UUID)
+    case measurementNote(UUID)
 }
 
 /// Bir hareket taslağını (ad + setler) düzenleyen `Form` bölümü.

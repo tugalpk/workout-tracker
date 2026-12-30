@@ -1,8 +1,7 @@
 import SwiftUI
 import SwiftData
-import Charts
 
-/// Bir hareketin tüm geçmişi: özet, en ağır set grafiği ve seans seans setler.
+/// Bir hareketin tüm geçmişi: özet, grafik ve seans seans setler.
 struct ExerciseHistoryView: View {
     @Environment(\.modelContext) private var modelContext
 
@@ -17,13 +16,10 @@ struct ExerciseHistoryView: View {
 
     private var sessions: [ExerciseEntry] { definition.sessions }
 
-    /// Grafik için: her seansın en ağır seti, eskiden yeniye.
-    private var chartPoints: [ChartPoint] {
-        sessions.reversed().compactMap { entry in
-            guard let date = entry.workoutDay?.date,
-                  let top = entry.sets.map(\.weight).max(), top > 0 else { return nil }
-            return ChartPoint(id: entry.id, date: date, weight: top)
-        }
+    /// Grafik en az iki farklı günde ağırlıklı set varsa gösterilir.
+    private var hasChart: Bool {
+        let dates = ChartSource.exercise(definition).samples.filter { $0.weight > 0 }.map(\.date)
+        return Set(dates).count >= 2
     }
 
     var body: some View {
@@ -53,11 +49,11 @@ struct ExerciseHistoryView: View {
             }
             .listRowBackground(Theme.card)
 
-            if chartPoints.count >= 2 {
+            if hasChart {
                 Section {
-                    chart
+                    ProgressChart(source: .exercise(definition), allowsHeaviest: true)
                 } header: {
-                    Text(L("En ağır set (kg)", "Heaviest set (kg)")).textCase(nil)
+                    Text(L("Grafik (kg)", "Chart (kg)")).textCase(nil)
                 }
                 .listRowBackground(Theme.card)
             }
@@ -164,28 +160,6 @@ struct ExerciseHistoryView: View {
         .frame(maxWidth: .infinity)
     }
 
-    private var chart: some View {
-        Chart {
-            ForEach(chartPoints) { point in
-                LineMark(
-                    x: .value("Tarih", point.date, unit: .day),
-                    y: .value("kg", point.weight)
-                )
-                .foregroundStyle(Theme.accent)
-                .interpolationMethod(.monotone)
-
-                PointMark(
-                    x: .value("Tarih", point.date, unit: .day),
-                    y: .value("kg", point.weight)
-                )
-                .foregroundStyle(Theme.accent)
-            }
-        }
-        .chartYScale(domain: .automatic(includesZero: false))
-        .frame(height: 180)
-        .padding(.vertical, 8)
-    }
-
     private func sessionHeader(for entry: ExerciseEntry) -> some View {
         HStack {
             Text(entry.workoutDay.map { DateHelpers.longDayTitle($0.date) } ?? "")
@@ -196,10 +170,4 @@ struct ExerciseHistoryView: View {
         }
         .textCase(nil)
     }
-}
-
-private struct ChartPoint: Identifiable {
-    let id: UUID
-    let date: Date
-    let weight: Double
 }

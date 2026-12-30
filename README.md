@@ -1,9 +1,9 @@
 # Logger Room
 
-Kişisel antrenman, günlük ve gelişim fotoğrafı takibi. SwiftUI + SwiftData, iOS 17+,
+Kişisel antrenman, günlük, vücut ölçüsü ve gelişim fotoğrafı takibi. SwiftUI + SwiftData, iOS 17+,
 tamamen çevrimdışı. Xcode projesi/hedef adı `FitnessApp`; ana ekranda görünen ad **Logger Room**.
 
-**Güncel sürüm: v1.7.1**
+**Güncel sürüm: v1.8**
 
 ## Derleme ve Kurulum
 
@@ -28,16 +28,20 @@ FitnessApp/
 └── FitnessApp/
     ├── FitnessApp.swift              @main + ModelContainer kurulumu
     ├── Models/
-    │   ├── WorkoutDay.swift          @Model – gün kaydı (antrenman + günlük + kilo + fotoğraf)
+    │   ├── WorkoutDay.swift          @Model – gün kaydı (antrenman + günlük + kilo + ölçü + fotoğraf)
     │   ├── ExerciseEntry.swift       @Model – o günkü hareket
     │   ├── SetEntry.swift            @Model – set
     │   ├── ExerciseDefinition.swift  @Model – kullanıcının hareket kütüphanesi
     │   ├── MuscleGroup.swift         @Model – hedef bölge (hazır + kullanıcı eklediği)
+    │   ├── Measurement.swift         @Model – vücut ölçüsü ve günlük değerleri
     │   ├── ProgressPhoto.swift       @Model – gelişim fotoğrafı (uygulama içinde saklanır)
     │   ├── WorkoutOperations.swift   Antrenman/hareket/set ekleme ve silme
     │   ├── LibraryOperations.swift   Kütüphane: bul/oluştur, yeniden adlandır, geçmiş
     │   ├── RecordOperations.swift    Kişisel rekorlar ve set önerisi
     │   ├── MuscleOperations.swift    Bölgeler: hazır bölgeler, durum ve sıralama
+    │   ├── MeasurementOperations.swift  Ölçü ekleme, silme, günün değeri
+    │   ├── ChartSource.swift         Grafiği çizilebilen veriler (ölçü, bölge, hareket, kilo)
+    │   ├── ChartMath.swift           Grafik hesapları: günlük ortalama, hizalama, yakınlaştırma
     │   ├── DayOperations.swift       Journal ve fotoğraf işlemleri
     │   └── DraftModels.swift         Form taslakları
     ├── Utilities/
@@ -61,6 +65,8 @@ FitnessApp/
   Her sekme seçili haftayı tek bir `@Query` ile çeker.
 - **Hareket kütüphanesi:** Her `ExerciseEntry` bir `ExerciseDefinition`'a bağlıdır;
   geçmiş, önceki seans ve bölge takibi bu bağlantı üzerinden hesaplanır.
+- **Grafikler:** Hepsi `ZoomableChart` ile çizilir; yalnızca tarih ekseni yakınlaşır.
+  Birden fazla seri varsa her biri kendi ortalamasına göre hizalanır (`ChartMath.levelled`).
 - **Sıralama:** SwiftData ilişki dizileri sırasızdır; görüntüleme `orderIndex` ve
   `setNumber` ile yapılır.
 - **Tema ve dil:** `ThemeSettings` (`@Observable`) vurgu rengini, açık/koyu tercihini ve
@@ -75,9 +81,31 @@ FitnessApp/
   başlığın yanındaki **Düzenle**'ye dokun; bitince **Bitti**.
 - **Hareket geçmişi:** Hareket kartının başlığına dokun.
 - **Bölgeler:** My Workouts'un üstündeki satıra dokun.
+- **Ölçüler:** Günlük'te kilonun altında. Notu bir kez yaz, her gün görünür. Grafik, bağlı
+  bölgeler ve kayıtlar için ölçünün adına dokun.
+- **Grafikler:** İki parmakla yatayda yakınlaştır, yana kaydır, değer için basılı tut.
+  Karşılaştırma Günlük'te ölçülerin altında ve Bölgeler ekranında.
 - **Ayarlar:** Sağ üstteki dişli: dil, görünüm, vurgu rengi, hatırlatmalar.
 
 ## Sürüm Notları
+
+### v1.8
+**Yeni**
+- **Vücut ölçüleri:** Günlük'te kilonun altında. Biceps, Bel, Göğüs, Üst bacak ve Kalça hazır
+  geliyor; kendi ölçünü ekleyebilir, istemediğini silebilirsin.
+- Her ölçünün altında bir kez yazılan, sürekli görünen soluk bir not var (örn. antrenmandan sonra).
+- Ölçüye bölge bağlanabiliyor (örn. Biceps ölçüsüne Biceps ve Triceps). Bağlı bölgelerin
+  grafiği ölçünün grafiğiyle üst üste çiziliyor, istenen çizgi kapatılabiliyor.
+- **Grafik karşılaştırma:** Ölçü, bölge, hareket ve vücut ağırlığından 5 taneye kadarı farklı
+  renklerle üst üste konabiliyor. Her çizgi kendi ortalamasına göre aynı yüksekliğe
+  hizalanıyor; gerçek değerler grafiğin altında yazıyor.
+- Antrenman grafiklerinde set hacmi / ağırlık ve set seçimi (tüm setler, 1. set, 2. set…).
+- Bölge ekranlarında artık grafik var.
+
+**Değişiklikler**
+- Bütün grafikler iki parmakla yalnızca yatayda yakınlaşıyor ve yana kaydırılabiliyor;
+  yükseklikleri değişmiyor. Basılı tutunca o günün değeri görünüyor.
+- Kilo grafiği son 90 günle sınırlı değil; geriye kaydırınca tüm kayıtlar görünüyor.
 
 ### v1.7.1
 **Değişiklikler**

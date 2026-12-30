@@ -42,6 +42,15 @@ struct RegionsOverviewView: View {
                 .listRowBackground(Theme.card)
             }
 
+            Section {
+                NavigationLink {
+                    ChartCompareView()
+                } label: {
+                    Label(L("Grafikleri karşılaştır", "Compare charts"), systemImage: "chart.xyaxis.line")
+                }
+            }
+            .listRowBackground(Theme.card)
+
             if !neverWorked.isEmpty {
                 Section {
                     ForEach(neverWorked) { status in
@@ -134,6 +143,13 @@ struct RegionDetailView: View {
                     }
                 } header: {
                     Text(L("En uzun süredir yapılmayan üstte", "Longest since done at top")).textCase(nil)
+                }
+                .listRowBackground(Theme.card)
+
+                Section {
+                    ProgressChart(source: .muscle(group))
+                } header: {
+                    Text(L("Grafik (kg)", "Chart (kg)")).textCase(nil)
                 }
                 .listRowBackground(Theme.card)
             }
