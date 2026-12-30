@@ -141,7 +141,7 @@ private struct JournalDayEditor: View {
             } header: {
                 Text(L("Günlük Not", "Journal Note")).textCase(nil)
             } footer: {
-                Text(L("Not ve kilo otomatik kaydedilir; ikisi de isteğe bağlı, birini girmeden diğerini kaydedebilirsin.", "Notes and weight save automatically. Both are optional; you can save one without the other."))
+                Text(L("Not, kilo ve ölçüler otomatik kaydedilir. Hepsi isteğe bağlı; istediğini boş bırakabilirsin.", "Notes, weight and measurements save automatically. All are optional; leave any of them empty."))
             }
             .listRowBackground(Theme.card)
 

@@ -258,6 +258,7 @@ struct ZoomableChart: View {
             Text(L("İki parmakla yakınlaştır, yana kaydır, değer için basılı tut.", "Pinch to zoom, swipe sideways, hold for values."))
                 .font(.caption2)
                 .foregroundStyle(Theme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             Button(L("Tümü", "All")) {
                 visibleLength = window.totalLength

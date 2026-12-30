@@ -8,6 +8,12 @@ final class Tests: XCTestCase {
         Thread.sleep(forTimeInterval: 0.8)
         let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); a.name = name; a.lifetime = .keepAlways; add(a)
     }
+    /// Ekranı oranla kaydırır (eksi: içerik yukarı), grafiğe dokunmadan kenardan.
+    func scroll(_ d: CGFloat) {
+        let w = app.windows.firstMatch
+        let a = w.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.6))
+        a.press(forDuration: 0.05, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.6 + d)), withVelocity: .slow, thenHoldForDuration: 0.3)
+    }
     var chart: XCUIElement { app.descendants(matching: .any).matching(identifier: "zoomableChart").firstMatch }
 
     /// Basılı tutarken ekran görüntüsü.
@@ -31,7 +37,7 @@ final class Tests: XCTestCase {
         app.buttons["Bitti"].tap(); Thread.sleep(forTimeInterval: 1.5)
         app.buttons["Biceps"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Biceps"].waitForExistence(timeout: 5)); shot("03-ayrinti")
-        app.swipeUp(velocity: .slow)
+        scroll(-0.2)
         shot("04-ayrinti-grafik")
         let before = chart.frame
         chart.pinch(withScale: 3, velocity: 2)
@@ -45,13 +51,13 @@ final class Tests: XCTestCase {
         shot("08-pinch-kapat")
         app.buttons["2. set"].firstMatch.tap()
         shot("09-ikinci-set")
-        app.switches.firstMatch.tap()
+        app.switches.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
         shot("10-yuzde")
         app.buttons["Kapat"].firstMatch.tap()
 
         // Kaydedildi mi? Yeni ölçü ekle ve sil.
         XCTAssertEqual(field.value as? String, "36,8")
-        app.swipeUp()
+        scroll(-0.35)
         app.buttons["Yeni ölçü ekle"].tap()
         app.alerts.textFields.firstMatch.typeText("Boyun")
         app.alerts.buttons["Ekle"].tap()
@@ -67,10 +73,10 @@ final class Tests: XCTestCase {
         shot("12-silindi")
 
         app.buttons["Grafikleri karşılaştır"].tap()
-        app.buttons["Vücut ağırlığı"].tap(); app.buttons["Biceps ölçüsü"].tap()
-        app.swipeUp()
+        app.buttons["Vücut ağırlığı"].tap(); shot("13a"); scroll(-0.4); app.buttons["Biceps ölçüsü"].tap()
+        scroll(-0.4); shot("13b")
         for n in ["Biceps", "Triceps"] { app.buttons[n].firstMatch.tap() }
-        app.swipeDown(); app.swipeDown(velocity: .slow)
+        app.swipeDown(); app.swipeDown()
         shot("13-karsilastir")
     }
 
